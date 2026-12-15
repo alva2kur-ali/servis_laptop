@@ -3,10 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Servis Laptop — Sistem Tracking, Pesan & Testimoni</title>
+  <title>Servis Laptop Trinur — Sistem Tracking, Konsultasi & Testimoni</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    /* ================= EFEK BINTANG GEMERLAPAN & ASAP TIPIS MALAIKAT ================= */
+    body {
+      background: radial-gradient(ellipse at top left, #12152b 0%, #090b16 55%, #05060d 100%);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    #cosmicCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Lapisan Asap Tipis Malaikat Warna-Warni (Ethereal Iridescent Mist) */
+    .angelic-mist-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .mist-ribbon {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.34;
+      mix-blend-mode: screen;
+      animation: floatMist 22s ease-in-out infinite alternate;
+    }
+
+    .mist-1 {
+      width: 55vw;
+      height: 55vw;
+      top: -15%;
+      left: -10%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.55), rgba(168, 85, 247, 0.35), transparent 70%);
+      animation-duration: 24s;
+    }
+
+    .mist-2 {
+      width: 50vw;
+      height: 50vw;
+      bottom: -15%;
+      right: -10%;
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.45), rgba(251, 191, 36, 0.3), transparent 70%);
+      animation-duration: 28s;
+      animation-delay: -6s;
+    }
+
+    .mist-3 {
+      width: 45vw;
+      height: 45vw;
+      top: 30%;
+      left: 35%;
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.38), rgba(99, 102, 241, 0.32), transparent 70%);
+      animation-duration: 20s;
+      animation-delay: -11s;
+    }
+
+    .mist-veil {
+      position: absolute;
+      inset: -20%;
+      background: conic-gradient(
+        from 45deg at 50% 50%,
+        rgba(56, 189, 248, 0.08),
+        rgba(232, 121, 249, 0.1),
+        rgba(250, 204, 21, 0.08),
+        rgba(52, 211, 153, 0.1),
+        rgba(56, 189, 248, 0.08)
+      );
+      filter: blur(60px);
+      animation: spinVeil 45s linear infinite;
+    }
+
+    @keyframes floatMist {
+      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+      50% { transform: translate(4vw, 3vh) scale(1.12) rotate(8deg); }
+      100% { transform: translate(-3vw, 5vh) scale(0.95) rotate(-6deg); }
+    }
+
+    @keyframes spinVeil {
+      0% { transform: rotate(0deg) scale(1.1); }
+      50% { transform: rotate(180deg) scale(1.2); }
+      100% { transform: rotate(360deg) scale(1.1); }
+    }
+
+    /* Glassmorphism Card & Sidebar */
+    .glass-sidebar {
+      background: rgba(13, 17, 34, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-card {
+      background: rgba(18, 24, 48, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-input {
+      background: rgba(10, 14, 29, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .iridescent-border {
+      position: relative;
+    }
+    .iridescent-border::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, #38bdf8, #e879f9, #fbbf24, #34d399);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.18));
+      border-left: 3px solid #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.15);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+
     @media print {
+      body { background: #fff !important; color: #000 !important; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea {
@@ -17,254 +162,494 @@
         padding: 12px;
         z-index: 9999;
       }
-      .no-print { display: none !important; }
+      .no-print, #cosmicCanvas, .angelic-mist-container { display: none !important; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col lg:flex-row relative selection:bg-sky-500 selection:text-white">
 
-  <!-- NAVBAR -->
-  <header class="bg-slate-900 text-white shadow sticky top-0 z-30 no-print">
-    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+  <!-- CANVAS BINTANG GEMERLAPAN -->
+  <canvas id="cosmicCanvas" class="no-print"></canvas>
+
+  <!-- ASAP TIPIS MALAIKAT WARNA-WARNI -->
+  <div class="angelic-mist-container no-print" aria-hidden="true">
+    <div class="mist-veil"></div>
+    <div class="mist-ribbon mist-1"></div>
+    <div class="mist-ribbon mist-2"></div>
+    <div class="mist-ribbon mist-3"></div>
+  </div>
+
+  <!-- HEADER MOBILE -->
+  <div class="lg:hidden glass-sidebar sticky top-0 z-40 px-4 py-3 flex items-center justify-between border-b border-white/10 no-print">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-fuchsia-500 to-amber-300 p-0.5 shadow-lg">
+        <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+          <svg class="w-5 h-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M2 20h20" stroke-linecap="round" />
+            <path d="M9 10l2 2 4-4" stroke="#fbbf24" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
       <div>
-        <div class="flex items-center gap-2">
-          <span class="text-xl font-bold tracking-tight" id="brandTitle">SERVIS LAPTOP</span>
-          <span id="adminBadge" class="hidden bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-semibold px-2 py-0.5 rounded-full">
-            MODE ADMIN
-          </span>
+        <div class="font-bold text-sm tracking-wide bg-gradient-to-r from-sky-300 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+          Servis Laptop Trinur
         </div>
-        <p class="text-xs text-slate-400" id="brandSubtitle">Cek Status Servis • Kirim Pesan & Testimoni • Cetak Nota</p>
+        <div class="text-[10px] text-slate-400">Padalarang • Bandung Barat</div>
+      </div>
+    </div>
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Menu">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- OVERLAY SIDEBAR MOBILE -->
+  <div id="sidebarOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden no-print"></div>
+
+  <!-- ===================== SIDEBAR KIRI ===================== -->
+  <aside id="leftSidebar" class="glass-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 no-print">
+    <div class="p-5 overflow-y-auto space-y-5">
+
+      <!-- 1. PALING ATAS: JUDUL & LAMBANG TOKO -->
+      <div class="text-center pb-4 border-b border-white/10">
+        <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-sky-400 via-fuchsia-400 to-amber-300 p-[2px] shadow-[0_0_25px_rgba(56,189,248,0.35)] mb-3 relative group">
+          <div class="w-full h-full bg-slate-950/90 rounded-[14px] flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-sky-400/15 to-fuchsia-500/10"></div>
+            <svg class="w-11 h-11 relative z-10 drop-shadow-[0_0_8px_rgba(56,189,248,0.8)]" viewBox="0 0 64 64" fill="none">
+              <path d="M14 28C8 24 5 18 7 13C11 16 15 20 17 25" stroke="url(#wingGrad)" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M50 28C56 24 59 18 57 13C53 16 49 20 47 25" stroke="url(#wingGrad)" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="16" y="16" width="32" height="22" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+              <path d="M27 27L31 31L38 23" stroke="#fbbf24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 41H53L56 46H8L11 41Z" fill="#e2e8f0"/>
+              <circle cx="32" cy="9" r="2" fill="#fde047"/>
+              <defs>
+                <linearGradient id="wingGrad" x1="6" y1="13" x2="58" y2="28" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#38bdf8"/>
+                  <stop offset="0.5" stop-color="#e879f9"/>
+                  <stop offset="1" stop-color="#fbbf24"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <h1 id="brandTitle" class="text-lg font-extrabold tracking-wide bg-gradient-to-r from-sky-300 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+          Servis Laptop Trinur
+        </h1>
+        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed" id="brandSubtitle">
+          Desa Laksanamekar Rt. 06 Rw. 05 Padalarang Kab. Bandung Barat
+        </p>
+
+        <div id="adminBadge" class="hidden mt-2.5 inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-[11px] font-semibold px-3 py-0.5 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          MODE ADMIN AKTIF
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="refreshAll()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm px-3 py-2 rounded-lg transition">
-          ↻ Refresh
+      <!-- 2. MENU NAVIGASI SIDEBAR -->
+      <nav class="space-y-1.5 text-sm" aria-label="Menu Utama">
+        <button onclick="switchTab('servis')" id="tab-servis"
+          class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="text-lg">💻</span>
+          <div>
+            <div class="font-semibold leading-tight">Fitur Servis</div>
+            <div class="text-[10px] text-slate-400">Cek status, antrean & nota</div>
+          </div>
         </button>
-        <button id="btnAddServis" onclick="openServisModal()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg transition">
-          + Input Servis
+
+        <button onclick="switchTab('teknisi')" id="tab-teknisi"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="text-lg">🛠️</span>
+          <div>
+            <div class="font-semibold leading-tight">Hub. Teknisi</div>
+            <div class="text-[10px] text-slate-400">Konsultasi WA & lokasi bengkel</div>
+          </div>
         </button>
-        <button id="btnAdminToggle" onclick="handleAdminButton()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition">
-          🔒 Masuk Admin
+
+        <button onclick="switchTab('pesan')" id="tab-pesan"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="text-lg">✉️</span>
+          <div>
+            <div class="font-semibold leading-tight">Pesan</div>
+            <div class="text-[10px] text-slate-400">Kirim pertanyaan & kotak masuk</div>
+          </div>
         </button>
+
+        <button onclick="switchTab('testimoni')" id="tab-testimoni"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="text-lg">⭐</span>
+          <div>
+            <div class="font-semibold leading-tight">Testimoni</div>
+            <div class="text-[10px] text-slate-400">Ulasan & rating pelanggan</div>
+          </div>
+        </button>
+
+        <button onclick="switchTab('tutorial')" id="tab-tutorial"
+          class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          <span class="text-lg">📘</span>
+          <div>
+            <div class="font-semibold leading-tight">Tutorial</div>
+            <div class="text-[10px] text-slate-400">Panduan perawatan & cek nota</div>
+          </div>
+        </button>
+      </nav>
+
+      <!-- Tombol Aksi Cepat -->
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <button id="btnAddServis" onclick="openServisModal()"
+          class="hidden w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-bold text-xs py-2.5 px-3 rounded-xl shadow-lg transition">
+          + Input Servis Baru
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="refreshAll()"
+            class="bg-white/10 hover:bg-white/20 text-slate-200 text-xs font-medium py-2 px-2.5 rounded-xl border border-white/10 transition">
+            ↻ Refresh
+          </button>
+          <button id="btnAdminToggle" onclick="handleAdminButton()"
+            class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs py-2 px-2.5 rounded-xl shadow transition">
+            🔒 Admin
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Navigasi Tab -->
-    <div class="bg-slate-800 border-t border-slate-700">
-      <div class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto text-sm">
-        <button onclick="switchTab('servis')" id="tab-servis" class="tab-btn px-4 py-2.5 font-semibold border-b-2 border-emerald-400 text-white whitespace-nowrap">
-          Data & Cek Servis
-        </button>
-        <button onclick="switchTab('testimoni')" id="tab-testimoni" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
-          Testimoni Pelanggan
-        </button>
-        <button onclick="switchTab('pesan')" id="tab-pesan" class="tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap">
-          Kirim Pesan / Konsultasi
-        </button>
+    <!-- PALING BAWAH SIDEBAR: APLIKASI BY ALIMASKUR -->
+    <div class="p-4 border-t border-white/10 bg-slate-950/60 text-center">
+      <div class="text-[11px] font-semibold tracking-wider uppercase bg-gradient-to-r from-sky-300 via-pink-300 to-amber-200 bg-clip-text text-transparent">
+        ✨ Aplikasi by alimaskur ✨
+      </div>
+      <div class="text-[10px] text-slate-500 mt-0.5">Cloud Serverless • v2.0</div>
+    </div>
+  </aside>
+
+  <!-- ===================== KONTEN UTAMA (KANAN) ===================== -->
+  <div class="flex-1 flex flex-col min-w-0 relative z-10 no-print">
+
+    <div class="px-4 sm:px-8 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 id="pageHeading" class="text-xl sm:text-2xl font-bold text-white tracking-tight">Dashboard & Tracking Servis</h2>
+        <p id="pageSubheading" class="text-xs text-slate-400">Pantau status pengerjaan laptop secara real-time atau cetak nota servis.</p>
+      </div>
+      <div class="text-xs text-slate-300 glass-card px-3.5 py-1.5 rounded-full flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Server Terhubung</span>
       </div>
     </div>
-  </header>
 
-  <!-- KONTEN UTAMA -->
-  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1 no-print">
+    <main class="px-4 sm:px-8 py-4 flex-1 max-w-6xl w-full">
 
-    <!-- ===================== TAB 1: SERVIS ===================== -->
-    <section id="section-servis">
-      <!-- Statistik -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-6">
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-500">
-          <p class="text-xs text-slate-500 font-medium">Antre / Dicek</p>
-          <p id="statAntre" class="text-2xl font-bold mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500">
-          <p class="text-xs text-slate-500 font-medium">Dalam Proses</p>
-          <p id="statProses" class="text-2xl font-bold mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-emerald-500">
-          <p class="text-xs text-slate-500 font-medium">Selesai (Siap Ambil)</p>
-          <p id="statSelesai" class="text-2xl font-bold mt-1">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-indigo-600">
-          <p class="text-xs text-slate-500 font-medium">Total Pendapatan</p>
-          <p id="statOmzet" class="text-xl font-bold mt-1 text-indigo-700">Rp 0</p>
-        </div>
-      </div>
-
-      <!-- Pencarian & Filter -->
-      <div class="bg-white p-4 rounded-xl shadow-sm mb-4 flex flex-col sm:flex-row gap-3 justify-between">
-        <input type="text" id="searchServis" oninput="renderServis()" placeholder="Cari kode servis (SRV-...), nama, atau tipe laptop..."
-          class="w-full sm:w-2/3 border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-500" />
-        <select id="filterStatus" onchange="renderServis()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
-          <option value="">Semua Status</option>
-          <option value="Antre">Antre</option>
-          <option value="Dicek">Dicek</option>
-          <option value="Proses">Proses</option>
-          <option value="Selesai">Selesai</option>
-          <option value="Diambil">Diambil</option>
-          <option value="Batal">Batal</option>
-        </select>
-      </div>
-
-      <!-- Tabel Data Servis -->
-      <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-800 text-white text-xs uppercase">
-              <th class="p-3">Kode & Masuk</th>
-              <th class="p-3">Pelanggan</th>
-              <th class="p-3">Laptop & Keluhan</th>
-              <th class="p-3">Tindakan / Teknisi</th>
-              <th class="p-3">Biaya</th>
-              <th class="p-3">Status</th>
-              <th class="p-3 text-center">Nota & Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="servisBody" class="divide-y divide-slate-200 text-sm">
-            <tr><td colspan="7" class="p-6 text-center text-slate-400">Memuat data servis...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ===================== TAB 2: TESTIMONI ===================== -->
-    <section id="section-testimoni" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Form Tulis Testimoni -->
-        <div class="bg-white p-5 rounded-xl shadow-sm h-fit">
-          <h2 class="text-base font-bold mb-1">Tulis Testimoni</h2>
-          <p class="text-xs text-slate-500 mb-4">Bagikan pengalaman servis Anda di tempat kami.</p>
-          <form onsubmit="submitPesan(event, 'Testimoni')" class="space-y-3 text-sm">
-            <div>
-              <label class="block font-medium mb-1">Nama Anda *</label>
-              <input type="text" id="testi_nama" required placeholder="Contoh: Budi Santoso" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-medium mb-1">Tipe Laptop yang Diservis</label>
-              <input type="text" id="testi_unit" placeholder="Contoh: Lenovo ThinkPad T470s" class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-medium mb-1">Rating</label>
-              <select id="testi_rating" class="w-full border rounded-lg px-3 py-2 bg-white">
-                <option value="5">★★★★★ (5 - Sangat Puas)</option>
-                <option value="4">★★★★☆ (4 - Puas)</option>
-                <option value="3">★★★☆☆ (3 - Cukup)</option>
-                <option value="2">★★☆☆☆ (2 - Kurang)</option>
-                <option value="1">★☆☆☆☆ (1 - Buruk)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-medium mb-1">Ulasan / Testimoni *</label>
-              <textarea id="testi_isi" rows="3" required placeholder="Ceritakan hasil pengerjaan, pelayanan, atau ketepatan waktu..." class="w-full border rounded-lg px-3 py-2"></textarea>
-            </div>
-            <button type="submit" id="btnKirimTesti" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 rounded-lg transition">
-              Kirim Testimoni
-            </button>
-          </form>
-        </div>
-
-        <!-- Daftar Testimoni -->
-        <div class="lg:col-span-2 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold">Ulasan Pelanggan</h2>
-            <span id="testiCount" class="text-xs text-slate-500">0 ulasan</span>
+      <!-- ===================== SECTION 1: FITUR SERVIS ===================== -->
+      <section id="section-servis" class="space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="glass-card p-4 rounded-2xl border-l-4 border-amber-400">
+            <p class="text-xs text-slate-400 font-medium">Antre / Dicek</p>
+            <p id="statAntre" class="text-2xl font-extrabold text-amber-300 mt-1">0</p>
           </div>
-          <div id="testimoniList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <p class="text-slate-400 text-sm">Memuat testimoni...</p>
+          <div class="glass-card p-4 rounded-2xl border-l-4 border-sky-400">
+            <p class="text-xs text-slate-400 font-medium">Dalam Proses</p>
+            <p id="statProses" class="text-2xl font-extrabold text-sky-300 mt-1">0</p>
+          </div>
+          <div class="glass-card p-4 rounded-2xl border-l-4 border-emerald-400">
+            <p class="text-xs text-slate-400 font-medium">Selesai (Siap Ambil)</p>
+            <p id="statSelesai" class="text-2xl font-extrabold text-emerald-300 mt-1">0</p>
+          </div>
+          <div class="glass-card p-4 rounded-2xl border-l-4 border-fuchsia-400">
+            <p class="text-xs text-slate-400 font-medium">Total Pendapatan</p>
+            <p id="statOmzet" class="text-lg sm:text-xl font-extrabold text-fuchsia-300 mt-1">Rp 0</p>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ===================== TAB 3: PESAN / KONSULTASI ===================== -->
-    <section id="section-pesan" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Form Kirim Pesan -->
-        <div class="bg-white p-5 rounded-xl shadow-sm h-fit">
-          <h2 class="text-base font-bold mb-1">Kirim Pesan / Tanya Servis</h2>
-          <p class="text-xs text-slate-500 mb-4">Ada pertanyaan estimasi kerusakan, sparepart, atau jadwal?</p>
-          <form onsubmit="submitPesan(event, 'Pesan')" class="space-y-3 text-sm">
-            <div>
-              <label class="block font-medium mb-1">Nama Pengirim *</label>
-              <input type="text" id="pesan_nama" required class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-medium mb-1">No. WA / Email</label>
-              <input type="text" id="pesan_kontak" placeholder="0812..." class="w-full border rounded-lg px-3 py-2" />
-            </div>
-            <div>
-              <label class="block font-medium mb-1">Isi Pesan *</label>
-              <textarea id="pesan_isi" rows="4" required placeholder="Tulis pertanyaan atau pesan Anda..." class="w-full border rounded-lg px-3 py-2"></textarea>
-            </div>
-            <button type="submit" id="btnKirimPesan" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg transition">
-              Kirim Pesan
-            </button>
-          </form>
-        </div>
-
-        <!-- Daftar Pesan (Khusus Admin bisa baca semua & kelola) -->
-        <div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-sm">
-          <h2 class="text-base font-bold mb-3">Kotak Masuk Pesan</h2>
-          <div id="pesanAdminNotice" class="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm">
-            🔒 Daftar pesan masuk hanya ditampilkan saat <strong>Mode Admin</strong> aktif agar privasi kontak pelanggan tetap terjaga.
+        <div class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row gap-3 justify-between">
+          <div class="relative flex-1">
+            <input type="text" id="searchServis" oninput="renderServis()"
+              placeholder="Cari kode servis (SRV-...), nama pelanggan, atau tipe laptop..."
+              class="glass-input w-full rounded-xl pl-4 pr-4 py-2.5 text-sm" />
           </div>
-          <div id="pesanList" class="hidden space-y-3 mt-3"></div>
+          <select id="filterStatus" onchange="renderServis()" class="glass-input rounded-xl px-3.5 py-2.5 text-sm">
+            <option value="">Semua Status</option>
+            <option value="Antre">Antre</option>
+            <option value="Dicek">Dicek</option>
+            <option value="Proses">Proses</option>
+            <option value="Selesai">Selesai</option>
+            <option value="Diambil">Diambil</option>
+            <option value="Batal">Batal</option>
+          </select>
         </div>
-      </div>
-    </section>
 
-  </main>
+        <div class="glass-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-white/5 text-slate-300 text-xs uppercase border-b border-white/10">
+                  <th class="p-3.5">Kode & Masuk</th>
+                  <th class="p-3.5">Pelanggan</th>
+                  <th class="p-3.5">Laptop & Keluhan</th>
+                  <th class="p-3.5">Tindakan / Teknisi</th>
+                  <th class="p-3.5">Biaya</th>
+                  <th class="p-3.5">Status</th>
+                  <th class="p-3.5 text-center">Nota & Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="servisBody" class="divide-y divide-white/10 text-sm">
+                <tr><td colspan="7" class="p-8 text-center text-slate-400">Memuat data servis dari cloud...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
-  <!-- FOOTER -->
-  <footer class="bg-white border-t py-4 text-center text-xs text-slate-500 no-print">
-    <span id="footerInfo">SERVIS LAPTOP • GitHub Pages + Google Apps Script</span>
-  </footer>
+      <!-- ===================== SECTION 2: FITUR HUB. TEKNISI ===================== -->
+      <section id="section-teknisi" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card iridescent-border p-6 rounded-2xl space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">
+                👨‍🔧
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Teknisi Servis Laptop Trinur</h3>
+                <p class="text-xs text-sky-300">Spesialis Hardware, Software, Upgrade SSD/RAM & Install Ulang</p>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 text-sm text-slate-300 bg-white/5 p-4 rounded-xl border border-white/10">
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-400">WhatsApp Teknisi:</span>
+                <span class="font-semibold text-emerald-300">0813-9411-9545</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-slate-400">Jam Operasional:</span>
+                <span class="font-semibold">Senin – Minggu (08.00 – 21.00 WIB)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block mb-0.5">Alamat Bengkel:</span>
+                <span class="font-medium text-white">Desa Laksanamekar Rt. 06 Rw. 05, Padalarang, Kab. Bandung Barat</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <a href="https://wa.me/6281394119545?text=Halo%20Teknisi%20Servis%20Laptop%20Trinur,%20saya%20ingin%20konsultasi%20servis%20laptop."
+                target="_blank"
+                class="flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm py-3 px-4 rounded-xl shadow-lg transition">
+                💬 Chat WhatsApp Sekarang
+              </a>
+              <button onclick="switchTab('pesan')"
+                class="flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm py-3 px-4 rounded-xl border border-white/15 transition">
+                ✉️ Tinggalkan Pesan Web
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card p-6 rounded-2xl">
+            <h3 class="text-base font-bold text-white mb-1">Format Konsultasi Cepat via WhatsApp</h3>
+            <p class="text-xs text-slate-400 mb-4">Isi data singkat di bawah, pesan akan otomatis terformat ke WhatsApp teknisi.</p>
+            <form onsubmit="kirimWATeknisi(event)" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Anda *</label>
+                <input type="text" id="wa_nama" required placeholder="Nama Anda" class="glass-input w-full rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Merk & Tipe Laptop *</label>
+                <input type="text" id="wa_laptop" required placeholder="Contoh: Asus ROG / Lenovo ThinkPad / Acer" class="glass-input w-full rounded-xl px-3.5 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Keluhan Kerusakan *</label>
+                <textarea id="wa_keluhan" rows="3" required placeholder="Jelaskan gejala kerusakan (misal: mati total, layar bergaris, lemot, baterai drop)..." class="glass-input w-full rounded-xl px-3.5 py-2"></textarea>
+              </div>
+              <button type="submit" class="w-full bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-bold py-2.5 rounded-xl shadow transition">
+                🚀 Kirim Detail ke WA Teknisi
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 3: PESAN ===================== -->
+      <section id="section-pesan" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-5 rounded-2xl h-fit">
+            <h3 class="text-base font-bold text-white mb-1">Kirim Pesan / Tanya Estimasi</h3>
+            <p class="text-xs text-slate-400 mb-4">Tanyakan ketersediaan sparepart, estimasi biaya, atau jadwal antar unit.</p>
+            <form onsubmit="submitPesan(event, 'Pesan')" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Pengirim *</label>
+                <input type="text" id="pesan_nama" required class="glass-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">No. WA / Email</label>
+                <input type="text" id="pesan_kontak" placeholder="0812..." class="glass-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Isi Pesan *</label>
+                <textarea id="pesan_isi" rows="4" required placeholder="Tulis pertanyaan atau pesan Anda..." class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+              </div>
+              <button type="submit" id="btnKirimPesan" class="w-full bg-gradient-to-r from-sky-500 to-fuchsia-500 hover:opacity-95 text-white font-bold py-2.5 rounded-xl shadow transition">
+                Kirim Pesan
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 glass-card p-5 rounded-2xl">
+            <h3 class="text-base font-bold text-white mb-3">Kotak Masuk Pesan</h3>
+            <div id="pesanAdminNotice" class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-sm">
+              🔒 Daftar pesan masuk hanya ditampilkan saat <strong>Mode Admin</strong> aktif agar privasi nomor kontak pelanggan tetap aman.
+            </div>
+            <div id="pesanList" class="hidden space-y-3 mt-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 4: TESTIMONI ===================== -->
+      <section id="section-testimoni" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="glass-card p-5 rounded-2xl h-fit">
+            <h3 class="text-base font-bold text-white mb-1">Tulis Testimoni</h3>
+            <p class="text-xs text-slate-400 mb-4">Bagikan pengalaman Anda setelah servis di Servis Laptop Trinur.</p>
+            <form onsubmit="submitPesan(event, 'Testimoni')" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Anda *</label>
+                <input type="text" id="testi_nama" required placeholder="Contoh: Budi Santoso" class="glass-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Tipe Laptop yang Diservis</label>
+                <input type="text" id="testi_unit" placeholder="Contoh: Lenovo ThinkPad T470s" class="glass-input w-full rounded-xl px-3 py-2" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Rating Kepuasan</label>
+                <select id="testi_rating" class="glass-input w-full rounded-xl px-3 py-2">
+                  <option value="5">★★★★★ (5 - Sangat Puas)</option>
+                  <option value="4">★★★★☆ (4 - Puas)</option>
+                  <option value="3">★★★☆☆ (3 - Cukup)</option>
+                  <option value="2">★★☆☆☆ (2 - Kurang)</option>
+                  <option value="1">★☆☆☆☆ (1 - Buruk)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Ulasan / Testimoni *</label>
+                <textarea id="testi_isi" rows="3" required placeholder="Ceritakan hasil servis, keramahan teknisi, atau kecepatan pengerjaan..." class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+              </div>
+              <button type="submit" id="btnKirimTesti" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-slate-950 font-bold py-2.5 rounded-xl shadow transition">
+                Kirim Testimoni
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white">Ulasan Pelanggan</h3>
+              <span id="testiCount" class="text-xs text-sky-300 bg-sky-500/15 px-3 py-1 rounded-full border border-sky-400/30">0 ulasan</span>
+            </div>
+            <div id="testimoniList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <p class="text-slate-400 text-sm">Memuat testimoni...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== SECTION 5: TUTORIAL ===================== -->
+      <section id="section-tutorial" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="text-sky-300 font-bold text-base flex items-center gap-2">
+              <span>🔍</span> 1. Cara Cek Status & Cetak Nota Servis
+            </div>
+            <ol class="list-decimal list-inside text-sm text-slate-300 space-y-1.5 leading-relaxed">
+              <li>Buka menu <strong>Fitur Servis</strong> di sidebar sebelah kiri.</li>
+              <li>Ketik <strong>Kode Servis</strong> (contoh: <code>SRV-261215-123</code>) atau nama Anda pada kolom pencarian.</li>
+              <li>Lihat kolom <strong>Status</strong> (<em>Antre, Dicek, Proses, Selesai, Diambil</em>).</li>
+              <li>Klik tombol <strong>🖨️ Nota</strong> untuk melihat rincian biaya dan mencetak bukti servis (mendukung kertas A4 maupun Thermal 58mm).</li>
+            </ol>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="text-amber-300 font-bold text-base flex items-center gap-2">
+              <span>🔋</span> 2. Tips Merawat Baterai & Suhu Laptop
+            </div>
+            <ul class="list-disc list-inside text-sm text-slate-300 space-y-1.5 leading-relaxed">
+              <li>Gunakan laptop di permukaan datar dan keras agar sirkulasi udara kipas tidak tersumbat.</li>
+              <li>Lakukan pembersihan debu kipas & penggantian <strong>thermal paste</strong> setiap 6–12 bulan sekali.</li>
+              <li>Hindari membiarkan baterai habis hingga 0% terlalu sering agar sel baterai lebih awet.</li>
+              <li>Gunakan charger original atau sesuai spesifikasi voltase & ampere bawaan laptop.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="text-emerald-300 font-bold text-base flex items-center gap-2">
+              <span>⚡</span> 3. Solusi Laptop Terasa Lambat (Lemot)
+            </div>
+            <ul class="list-disc list-inside text-sm text-slate-300 space-y-1.5 leading-relaxed">
+              <li><strong>Upgrade HDD ke SSD:</strong> Meningkatkan kecepatan booting dan buka aplikasi hingga 5x lipat.</li>
+              <li><strong>Tambah Kapasitas RAM:</strong> Minimal 8GB untuk kebutuhan kerja multitasking modern.</li>
+              <li><strong>Install Ulang Sistem Bersih:</strong> Menghapus malware, bloatware, dan file sistem yang rusak.</li>
+            </ul>
+          </div>
+
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="text-fuchsia-300 font-bold text-base flex items-center gap-2">
+              <span>🛡️</span> 4. Ketentuan Garansi Servis Laptop Trinur
+            </div>
+            <ul class="list-disc list-inside text-sm text-slate-300 space-y-1.5 leading-relaxed">
+              <li>Garansi berlaku sesuai masa yang tercantum pada <strong>Nota Servis</strong> untuk kerusakan yang sama.</li>
+              <li>Segel garansi wajib dalam kondisi utuh dan tidak terkena cairan atau benturan fisik.</li>
+              <li>Simpan atau foto nota servis Anda sebagai bukti klaim garansi.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="px-4 sm:px-8 py-4 border-t border-white/10 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
+      <span id="footerInfo">Servis Laptop Trinur • Padalarang, Kab. Bandung Barat</span>
+      <span class="text-slate-500">Aplikasi by alimaskur</span>
+    </footer>
+  </div>
 
   <!-- ===================== MODAL LOGIN ADMIN (PIN + ICON MATA) ===================== -->
-  <div id="pinModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 no-print">
-    <div class="bg-white rounded-xl max-w-sm w-full p-6 shadow-xl">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="text-lg font-bold">Login Admin</h3>
-        <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+  <div id="pinModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
+    <div class="glass-card iridescent-border rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-2">
+        <h3 class="text-lg font-bold text-white">Login Admin Trinur</h3>
+        <button onclick="closePinModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <p class="text-xs text-slate-500 mb-4">Masukkan PIN admin untuk mengelola data servis, pesan, dan testimoni.</p>
+      <p class="text-xs text-slate-400 mb-4">Masukkan PIN admin untuk mengelola data servis, kotak pesan, dan moderasi testimoni.</p>
 
       <form onsubmit="verifyPin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">PIN Admin</label>
+          <label class="block text-xs font-semibold uppercase text-slate-300 mb-1.5">PIN Admin</label>
           <div class="relative flex items-center">
-            <input type="password" id="pinInput" required autocomplete="off" placeholder="Masukkan PIN..."
-              class="w-full border border-slate-300 rounded-lg pl-3 pr-11 py-2.5 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-slate-700" />
-            <!-- Tombol Icon Mata -->
+            <input type="password" id="pinInput" required autocomplete="off" placeholder="••••••"
+              class="glass-input w-full rounded-xl pl-3.5 pr-11 py-2.5 text-sm tracking-widest" />
             <button type="button" onclick="togglePinVisibility()" aria-label="Tampilkan atau sembunyikan PIN"
-              class="absolute right-2.5 text-slate-500 hover:text-slate-800 p-1">
-              <!-- Mata Terbuka (saat PIN disembunyikan) -->
+              class="absolute right-3 text-slate-400 hover:text-sky-300 p-1 transition">
               <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
               </svg>
-              <!-- Mata Tertutup / Coreng (saat PIN terlihat) -->
               <svg id="eyeClosed" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
               </svg>
             </button>
           </div>
-          <p id="pinError" class="text-xs text-red-600 mt-1 hidden">PIN salah. Silakan coba lagi.</p>
+          <p id="pinError" class="text-xs text-rose-400 mt-1.5 hidden">PIN salah. Silakan periksa kembali.</p>
         </div>
 
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-sm">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm">Masuk</button>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closePinModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-fuchsia-500 text-white font-bold text-sm shadow">Masuk</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================== MODAL INPUT / EDIT SERVIS ===================== -->
-  <div id="servisModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 no-print">
-    <div class="bg-white rounded-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
-      <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h2 id="servisModalTitle" class="text-lg font-bold">Input Servis Baru</h2>
-        <button onclick="closeServisModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+  <div id="servisModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
+        <h2 id="servisModalTitle" class="text-lg font-bold text-white">Input Servis Baru</h2>
+        <button onclick="closeServisModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
 
       <form onsubmit="saveServis(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -272,40 +657,40 @@
         <input type="hidden" id="s_tanggal_selesai" />
 
         <div>
-          <label class="block font-semibold mb-1">Nama Pelanggan *</label>
-          <input type="text" id="s_nama_pelanggan" required class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">Nama Pelanggan *</label>
+          <input type="text" id="s_nama_pelanggan" required class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">No. WhatsApp *</label>
-          <input type="text" id="s_no_wa" required placeholder="628123456789" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">No. WhatsApp *</label>
+          <input type="text" id="s_no_wa" required placeholder="628123456789" class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Merk & Tipe Laptop *</label>
-          <input type="text" id="s_tipe_laptop" required placeholder="Asus VivoBook / Acer Aspire..." class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">Merk & Tipe Laptop *</label>
+          <input type="text" id="s_tipe_laptop" required placeholder="Asus VivoBook / Acer Aspire..." class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Kelengkapan</label>
-          <input type="text" id="s_kelengkapan" placeholder="Unit, Charger, Tas" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">Kelengkapan</label>
+          <input type="text" id="s_kelengkapan" placeholder="Unit, Charger, Tas" class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div class="sm:col-span-2">
-          <label class="block font-semibold mb-1">Keluhan Kerusakan *</label>
-          <textarea id="s_keluhan" rows="2" required class="w-full border rounded-lg px-3 py-2"></textarea>
+          <label class="block font-semibold text-slate-300 mb-1">Keluhan Kerusakan *</label>
+          <textarea id="s_keluhan" rows="2" required class="glass-input w-full rounded-xl px-3 py-2"></textarea>
         </div>
         <div class="sm:col-span-2">
-          <label class="block font-semibold mb-1">Diagnosa & Tindakan / Sparepart</label>
-          <textarea id="s_tindakan" rows="2" class="w-full border rounded-lg px-3 py-2"></textarea>
+          <label class="block font-semibold text-slate-300 mb-1">Diagnosa & Tindakan / Sparepart</label>
+          <textarea id="s_tindakan" rows="2" class="glass-input w-full rounded-xl px-3 py-2"></textarea>
         </div>
         <div>
-          <label class="block font-semibold mb-1">Estimasi Biaya (Rp)</label>
-          <input type="number" id="s_estimasi_biaya" value="0" min="0" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">Estimasi Biaya (Rp)</label>
+          <input type="number" id="s_estimasi_biaya" value="0" min="0" class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Biaya Final (Rp)</label>
-          <input type="number" id="s_biaya_final" value="0" min="0" class="w-full border rounded-lg px-3 py-2" />
+          <label class="block font-semibold text-slate-300 mb-1">Biaya Final (Rp)</label>
+          <input type="number" id="s_biaya_final" value="0" min="0" class="glass-input w-full rounded-xl px-3 py-2" />
         </div>
         <div>
-          <label class="block font-semibold mb-1">Status</label>
-          <select id="s_status" class="w-full border rounded-lg px-3 py-2 bg-white">
+          <label class="block font-semibold text-slate-300 mb-1">Status</label>
+          <select id="s_status" class="glass-input w-full rounded-xl px-3 py-2">
             <option value="Antre">Antre</option>
             <option value="Dicek">Dicek</option>
             <option value="Proses">Proses</option>
@@ -316,44 +701,44 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-semibold mb-1">Teknisi</label>
-            <input type="text" id="s_teknisi" placeholder="Nama" class="w-full border rounded-lg px-2.5 py-2" />
+            <label class="block font-semibold text-slate-300 mb-1">Teknisi</label>
+            <input type="text" id="s_teknisi" placeholder="Nama" class="glass-input w-full rounded-xl px-2.5 py-2" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Garansi</label>
-            <input type="text" id="s_garansi" placeholder="14 Hari / 1 Bln" class="w-full border rounded-lg px-2.5 py-2" />
+            <label class="block font-semibold text-slate-300 mb-1">Garansi</label>
+            <input type="text" id="s_garansi" placeholder="14 Hari / 1 Bln" class="glass-input w-full rounded-xl px-2.5 py-2" />
           </div>
         </div>
 
-        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t">
-          <button type="button" onclick="closeServisModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300">Batal</button>
-          <button type="submit" id="btnSaveServis" class="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold">Simpan</button>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-3 border-t border-white/10">
+          <button type="button" onclick="closeServisModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200">Batal</button>
+          <button type="submit" id="btnSaveServis" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">Simpan Data</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- ===================== MODAL PREVIEW & CETAK NOTA ===================== -->
-  <div id="notaModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50 no-print">
-    <div class="bg-white rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl">
-      <div class="flex justify-between items-center border-b pb-3 mb-4">
-        <h3 class="text-lg font-bold">Preview Nota Servis</h3>
-        <button onclick="closeNotaModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+  <div id="notaModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
+    <div class="glass-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
+        <h3 class="text-lg font-bold text-white">Preview Nota Servis</h3>
+        <button onclick="closeNotaModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
 
-      <div class="mb-4 flex items-center justify-between gap-2 bg-slate-100 p-2.5 rounded-lg text-xs">
-        <span class="font-semibold">Ukuran Cetak:</span>
+      <div class="mb-4 flex items-center justify-between gap-2 bg-white/5 border border-white/10 p-2.5 rounded-xl text-xs">
+        <span class="font-semibold text-slate-300">Ukuran Kertas:</span>
         <div class="flex gap-1.5">
-          <button type="button" onclick="setNotaMode('standard')" id="modeStdBtn" class="px-3 py-1 rounded bg-slate-900 text-white font-semibold">Standar (A4/Half)</button>
-          <button type="button" onclick="setNotaMode('thermal')" id="modeThmBtn" class="px-3 py-1 rounded bg-white border text-slate-700 font-semibold">Thermal (58/80mm)</button>
+          <button type="button" onclick="setNotaMode('standard')" id="modeStdBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">Standar (A4/Half)</button>
+          <button type="button" onclick="setNotaMode('thermal')" id="modeThmBtn" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold">Thermal (58/80mm)</button>
         </div>
       </div>
 
-      <div id="notaPreviewBox" class="border rounded-lg p-4 bg-white"></div>
+      <div id="notaPreviewBox" class="rounded-xl p-4 bg-white text-slate-900 shadow-inner"></div>
 
-      <div class="flex justify-end gap-2 mt-4 pt-3 border-t">
-        <button type="button" onclick="closeNotaModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-sm">Tutup</button>
-        <button type="button" onclick="triggerPrint()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">
+      <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+        <button type="button" onclick="closeNotaModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 text-sm">Tutup</button>
+        <button type="button" onclick="triggerPrint()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow">
           🖨️ Cetak Nota
         </button>
       </div>
@@ -366,9 +751,10 @@
   <script>
     // ================= KONFIGURASI =================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI8pP8_GxlHdmdglS-8wLRBzVxmNE6NVpljPR9FP1riItGWuLn9UBiq7VzJPet-RQ/exec";
-    const ADMIN_PIN = "445566"; // Ganti dengan PIN rahasia Anda
-    const NAMA_TOKO = "SERVIS LAPTOP TRINUR";
+    const ADMIN_PIN = "445566";
+    const NAMA_TOKO = "Servis Laptop Trinur";
     const ALAMAT_TOKO = "Desa Laksanamekar Rt. 06 Rw. 05 Padalarang Kab. Bandung Barat • WA: 6281394119545";
+    const WA_TEKNISI = "6281394119545";
     // ===============================================
 
     let isAdmin = false;
@@ -378,23 +764,174 @@
     let activeNotaMode = "standard";
 
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("brandTitle").innerText = NAMA_TOKO;
-      document.getElementById("brandSubtitle").innerText = ALAMAT_TOKO;
-      document.getElementById("footerInfo").innerText = `${NAMA_TOKO} • ${ALAMAT_TOKO}`;
+      initStarfield();
       refreshAll();
     });
 
-    // --- NAVIGASI TAB ---
+    // ================= ANIMASI BINTANG GEMERLAPAN & PARTIKEL CAHAYA =================
+    function initStarfield() {
+      const canvas = document.getElementById("cosmicCanvas");
+      const ctx = canvas.getContext("2d");
+      let width, height, stars = [], shootingStars = [];
+
+      const colors = ["#ffffff", "#bae6fd", "#f5d0fe", "#fde68a", "#a7f3d0"];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(160, Math.floor((width * height) / 9500));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.8 + 0.4,
+          alpha: Math.random(),
+          speed: (Math.random() * 0.02 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+          driftX: (Math.random() - 0.5) * 0.12,
+          driftY: (Math.random() - 0.5) * 0.12,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          sparkle: Math.random() > 0.78
+        }));
+      }
+
+      function spawnShootingStar() {
+        if (shootingStars.length < 2 && Math.random() < 0.012) {
+          shootingStars.push({
+            x: Math.random() * width * 0.8,
+            y: Math.random() * height * 0.35,
+            len: Math.random() * 90 + 50,
+            speed: Math.random() * 7 + 6,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const s of stars) {
+          s.alpha += s.speed;
+          if (s.alpha >= 1) { s.alpha = 1; s.speed *= -1; }
+          if (s.alpha <= 0.15) { s.alpha = 0.15; s.speed *= -1; }
+
+          s.x += s.driftX;
+          s.y += s.driftY;
+          if (s.x < 0) s.x = width;
+          if (s.x > width) s.x = 0;
+          if (s.y < 0) s.y = height;
+          if (s.y > height) s.y = 0;
+
+          ctx.save();
+          ctx.globalAlpha = s.alpha;
+          ctx.fillStyle = s.color;
+          ctx.shadowBlur = s.sparkle ? 10 : 4;
+          ctx.shadowColor = s.color;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (s.sparkle && s.alpha > 0.7) {
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 0.7;
+            const flare = s.r * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(s.x - flare, s.y);
+            ctx.lineTo(s.x + flare, s.y);
+            ctx.moveTo(s.x, s.y - flare);
+            ctx.lineTo(s.x, s.y + flare);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        spawnShootingStar();
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const st = shootingStars[i];
+          ctx.save();
+          const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.len, st.y - st.len * 0.5);
+          grad.addColorStop(0, st.color);
+          grad.addColorStop(1, "transparent");
+          ctx.strokeStyle = grad;
+          ctx.globalAlpha = st.alpha;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(st.x, st.y);
+          ctx.lineTo(st.x - st.len, st.y - st.len * 0.5);
+          ctx.stroke();
+          ctx.restore();
+
+          st.x += st.speed;
+          st.y += st.speed * 0.5;
+          st.alpha -= 0.018;
+          if (st.alpha <= 0) shootingStars.splice(i, 1);
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      draw();
+    }
+
+    // --- NAVIGASI SIDEBAR ---
+    const pageMeta = {
+      servis: {
+        title: "Dashboard & Tracking Servis",
+        sub: "Pantau status pengerjaan laptop secara real-time atau cetak nota servis."
+      },
+      teknisi: {
+        title: "Hubungi Teknisi",
+        sub: "Konsultasi kerusakan, estimasi biaya, dan informasi alamat bengkel."
+      },
+      pesan: {
+        title: "Pesan & Pertanyaan",
+        sub: "Kirim pesan langsung ke admin Servis Laptop Trinur."
+      },
+      testimoni: {
+        title: "Testimoni Pelanggan",
+        sub: "Penilaian dan ulasan pelanggan yang telah menggunakan jasa kami."
+      },
+      tutorial: {
+        title: "Tutorial & Panduan",
+        sub: "Cara cek status nota, tips perawatan laptop, dan ketentuan garansi."
+      }
+    };
+
     function switchTab(tab) {
-      ["servis", "testimoni", "pesan"].forEach(name => {
+      ["servis", "teknisi", "pesan", "testimoni", "tutorial"].forEach(name => {
         document.getElementById("section-" + name).classList.toggle("hidden", name !== tab);
         const btn = document.getElementById("tab-" + name);
-        if (name === tab) {
-          btn.className = "tab-btn px-4 py-2.5 font-semibold border-b-2 border-emerald-400 text-white whitespace-nowrap";
-        } else {
-          btn.className = "tab-btn px-4 py-2.5 font-medium border-b-2 border-transparent text-slate-300 hover:text-white whitespace-nowrap";
-        }
+        if (btn) btn.classList.toggle("active", name === tab);
       });
+
+      if (pageMeta[tab]) {
+        document.getElementById("pageHeading").innerText = pageMeta[tab].title;
+        document.getElementById("pageSubheading").innerText = pageMeta[tab].sub;
+      }
+
+      const sb = document.getElementById("leftSidebar");
+      if (!sb.classList.contains("-translate-x-full") && window.innerWidth < 1024) {
+        toggleMobileSidebar();
+      }
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById("leftSidebar");
+      const ov = document.getElementById("sidebarOverlay");
+      sb.classList.toggle("-translate-x-full");
+      ov.classList.toggle("hidden");
+    }
+
+    // --- HUBUNGI TEKNISI VIA WA ---
+    function kirimWATeknisi(e) {
+      e.preventDefault();
+      const nama = document.getElementById("wa_nama").value.trim();
+      const laptop = document.getElementById("wa_laptop").value.trim();
+      const keluhan = document.getElementById("wa_keluhan").value.trim();
+      const pesan = `Halo Teknisi *${NAMA_TOKO}*,\nSaya ingin konsultasi servis:\n\n• Nama: *${nama}*\n• Unit Laptop: ${laptop}\n• Keluhan: ${keluhan}\n\nMohon info estimasi & jadwalnya. Terima kasih.`;
+      window.open(`https://wa.me/${WA_TEKNISI}?text=${encodeURIComponent(pesan)}`, "_blank");
     }
 
     // --- LOGIN ADMIN (PIN + ICON MATA) ---
@@ -456,11 +993,11 @@
       document.getElementById("btnAddServis").classList.toggle("hidden", !isAdmin);
       const btnAdmin = document.getElementById("btnAdminToggle");
       if (isAdmin) {
-        btnAdmin.innerText = "🔓 Keluar Admin";
-        btnAdmin.className = "bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition";
+        btnAdmin.innerText = "🔓 Keluar";
+        btnAdmin.className = "bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs py-2 px-2.5 rounded-xl shadow transition";
       } else {
-        btnAdmin.innerText = "🔒 Masuk Admin";
-        btnAdmin.className = "bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg transition";
+        btnAdmin.innerText = "🔒 Admin";
+        btnAdmin.className = "bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs py-2 px-2.5 rounded-xl shadow transition";
       }
     }
 
@@ -480,7 +1017,7 @@
         }
       } catch (err) {
         document.getElementById("servisBody").innerHTML =
-          `<tr><td colspan="7" class="p-6 text-center text-red-500">Gagal terhubung ke server. Periksa SCRIPT_URL & izin deployment.</td></tr>`;
+          `<tr><td colspan="7" class="p-6 text-center text-rose-400">Gagal terhubung ke server. Periksa koneksi internet atau SCRIPT_URL.</td></tr>`;
       }
     }
 
@@ -516,57 +1053,57 @@
       });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-400">Tidak ada data servis yang cocok.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada data servis yang cocok.</td></tr>`;
         return;
       }
 
       const badgeMap = {
-        "Antre": "bg-amber-100 text-amber-800",
-        "Dicek": "bg-orange-100 text-orange-800",
-        "Proses": "bg-blue-100 text-blue-800",
-        "Selesai": "bg-emerald-100 text-emerald-800",
-        "Diambil": "bg-slate-200 text-slate-800",
-        "Batal": "bg-red-100 text-red-800"
+        "Antre": "bg-amber-500/20 text-amber-300 border border-amber-400/30",
+        "Dicek": "bg-orange-500/20 text-orange-300 border border-orange-400/30",
+        "Proses": "bg-sky-500/20 text-sky-300 border border-sky-400/30",
+        "Selesai": "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30",
+        "Diambil": "bg-slate-500/25 text-slate-200 border border-slate-400/30",
+        "Batal": "bg-rose-500/20 text-rose-300 border border-rose-400/30"
       };
 
       tbody.innerHTML = filtered.map(item => {
-        const badge = badgeMap[item.status] || "bg-slate-100 text-slate-700";
+        const badge = badgeMap[item.status] || "bg-white/10 text-slate-200";
         const biayaText = Number(item.biaya_final) > 0
-          ? `<div class="font-bold text-slate-900">${formatRupiah(item.biaya_final)}</div>`
-          : `<div class="text-xs text-slate-500">Est: ${formatRupiah(item.estimasi_biaya)}</div>`;
+          ? `<div class="font-bold text-emerald-300">${formatRupiah(item.biaya_final)}</div>`
+          : `<div class="text-xs text-slate-400">Est: ${formatRupiah(item.estimasi_biaya)}</div>`;
 
         const adminActions = isAdmin ? `
-          <button onclick='openServisModal(${JSON.stringify(item)})' class="bg-blue-600 hover:bg-blue-500 text-white px-2 py-1 rounded text-xs">Edit</button>
-          <button onclick='sendWA(${JSON.stringify(item)})' class="bg-green-600 hover:bg-green-500 text-white px-2 py-1 rounded text-xs">WA</button>
-          <button onclick='deleteServis("${escapeAttr(item.kode_servis)}")' class="bg-red-600 hover:bg-red-500 text-white px-2 py-1 rounded text-xs">Hapus</button>
+          <button onclick='openServisModal(${JSON.stringify(item)})' class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">Edit</button>
+          <button onclick='sendWA(${JSON.stringify(item)})' class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">WA</button>
+          <button onclick='deleteServis("${escapeAttr(item.kode_servis)}")' class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-xs">Hapus</button>
         ` : "";
 
         return `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 align-top">
-              <div class="font-bold text-xs text-indigo-700">${escapeHtml(item.kode_servis)}</div>
-              <div class="text-[11px] text-slate-400">${escapeHtml(item.tanggal_masuk)}</div>
+          <tr class="hover:bg-white/5 transition">
+            <td class="p-3.5 align-top">
+              <div class="font-bold text-xs text-sky-300">${escapeHtml(item.kode_servis)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.tanggal_masuk)}</div>
             </td>
-            <td class="p-3 align-top">
-              <div class="font-semibold">${escapeHtml(item.nama_pelanggan)}</div>
-              <div class="text-xs text-slate-500">${isAdmin ? escapeHtml(item.no_wa) : maskPhone(item.no_wa)}</div>
+            <td class="p-3.5 align-top">
+              <div class="font-semibold text-white">${escapeHtml(item.nama_pelanggan)}</div>
+              <div class="text-xs text-slate-400">${isAdmin ? escapeHtml(item.no_wa) : maskPhone(item.no_wa)}</div>
             </td>
-            <td class="p-3 align-top">
-              <div class="font-semibold">${escapeHtml(item.tipe_laptop)}</div>
-              <div class="text-xs text-slate-600">Keluhan: ${escapeHtml(item.keluhan)}</div>
+            <td class="p-3.5 align-top">
+              <div class="font-semibold text-slate-100">${escapeHtml(item.tipe_laptop)}</div>
+              <div class="text-xs text-slate-300">Keluhan: ${escapeHtml(item.keluhan)}</div>
               <div class="text-[11px] text-slate-400">Kelengkapan: ${escapeHtml(item.kelengkapan)}</div>
             </td>
-            <td class="p-3 align-top text-xs">
-              <div class="text-slate-700">${escapeHtml(item.tindakan || "-")}</div>
+            <td class="p-3.5 align-top text-xs">
+              <div class="text-slate-200">${escapeHtml(item.tindakan || "-")}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Teknisi: ${escapeHtml(item.teknisi || "-")}</div>
             </td>
-            <td class="p-3 align-top">${biayaText}</td>
-            <td class="p-3 align-top">
+            <td class="p-3.5 align-top">${biayaText}</td>
+            <td class="p-3.5 align-top">
               <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(item.status)}</span>
             </td>
-            <td class="p-3 align-top text-center">
-              <div class="flex flex-wrap justify-center gap-1">
-                <button onclick='openNotaModal(${JSON.stringify(item)})' class="bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded text-xs font-medium">
+            <td class="p-3.5 align-top text-center">
+              <div class="flex flex-wrap justify-center gap-1.5">
+                <button onclick='openNotaModal(${JSON.stringify(item)})' class="bg-white/15 hover:bg-white/25 text-white border border-white/15 px-2.5 py-1 rounded-lg text-xs font-medium">
                   🖨️ Nota
                 </button>
                 ${adminActions}
@@ -643,7 +1180,7 @@
         alert("Terjadi kesalahan koneksi.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "Simpan";
+        btn.innerText = "Simpan Data";
       }
     }
 
@@ -727,42 +1264,41 @@
     }
 
     function renderPesanTestimoni() {
-      // 1. Testimoni
       const testimoni = pesanTestimoniData.filter(d => d.tipe === "Testimoni" && (isAdmin || d.status_tampil === "Tampil"));
       document.getElementById("testiCount").innerText = `${testimoni.length} ulasan`;
       const testiContainer = document.getElementById("testimoniList");
 
       if (testimoni.length === 0) {
-        testiContainer.innerHTML = `<div class="bg-white p-6 rounded-xl text-center text-slate-400 text-sm col-span-2">Belum ada testimoni.</div>`;
+        testiContainer.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-slate-400 text-sm col-span-2">Belum ada testimoni.</div>`;
       } else {
         testiContainer.innerHTML = testimoni.map(t => {
           const stars = "★".repeat(Number(t.rating) || 5) + "☆".repeat(Math.max(0, 5 - (Number(t.rating) || 5)));
           const hiddenTag = t.status_tampil !== "Tampil"
-            ? `<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-0.5 rounded ml-1">Disembunyikan</span>` : "";
+            ? `<span class="text-[10px] bg-white/10 text-slate-300 px-2 py-0.5 rounded ml-1">Disembunyikan</span>` : "";
 
           const adminControls = isAdmin ? `
-            <div class="mt-3 pt-2 border-t flex justify-end gap-2">
-              <button onclick='togglePesan("${escapeAttr(t.id_pesan)}")' class="text-xs px-2.5 py-1 rounded bg-slate-200 hover:bg-slate-300">
+            <div class="mt-3 pt-2 border-t border-white/10 flex justify-end gap-2">
+              <button onclick='togglePesan("${escapeAttr(t.id_pesan)}")' class="text-xs px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-slate-200">
                 ${t.status_tampil === "Tampil" ? "Sembunyikan" : "Tampilkan"}
               </button>
-              <button onclick='deletePesan("${escapeAttr(t.id_pesan)}")' class="text-xs px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white">
+              <button onclick='deletePesan("${escapeAttr(t.id_pesan)}")' class="text-xs px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">
                 Hapus
               </button>
             </div>
           ` : "";
 
           return `
-            <div class="bg-white p-4 rounded-xl shadow-sm flex flex-col justify-between">
+            <div class="glass-card p-4 rounded-2xl flex flex-col justify-between">
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <span class="text-amber-500 text-sm tracking-tight">${stars}</span>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-amber-400 text-sm tracking-tight">${stars}</span>
                   <span class="text-[11px] text-slate-400">${escapeHtml(t.tanggal)}</span>
                 </div>
-                <p class="text-sm text-slate-700 italic">"${escapeHtml(t.isi)}"</p>
+                <p class="text-sm text-slate-200 italic">"${escapeHtml(t.isi)}"</p>
               </div>
               <div class="mt-3">
-                <div class="text-xs font-bold text-slate-900">${escapeHtml(t.nama)} ${hiddenTag}</div>
-                <div class="text-[11px] text-slate-500">${escapeHtml(t.kontak_atau_unit)}</div>
+                <div class="text-xs font-bold text-white">${escapeHtml(t.nama)} ${hiddenTag}</div>
+                <div class="text-[11px] text-sky-300">${escapeHtml(t.kontak_atau_unit)}</div>
                 ${adminControls}
               </div>
             </div>
@@ -770,7 +1306,6 @@
         }).join("");
       }
 
-      // 2. Pesan (hanya tampil penuh di Mode Admin)
       const pesan = pesanTestimoniData.filter(d => d.tipe === "Pesan");
       const notice = document.getElementById("pesanAdminNotice");
       const pesanList = document.getElementById("pesanList");
@@ -788,17 +1323,17 @@
         pesanList.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Belum ada pesan masuk.</p>`;
       } else {
         pesanList.innerHTML = pesan.map(p => `
-          <div class="border rounded-lg p-3.5 bg-slate-50">
+          <div class="border border-white/10 rounded-xl p-3.5 bg-white/5">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
               <div>
-                <span class="font-bold text-sm">${escapeHtml(p.nama)}</span>
-                <span class="text-xs text-slate-500 ml-2">(${escapeHtml(p.kontak_atau_unit)})</span>
+                <span class="font-bold text-sm text-white">${escapeHtml(p.nama)}</span>
+                <span class="text-xs text-sky-300 ml-2">(${escapeHtml(p.kontak_atau_unit)})</span>
               </div>
               <span class="text-[11px] text-slate-400">${escapeHtml(p.tanggal)}</span>
             </div>
-            <p class="text-sm text-slate-700 whitespace-pre-line my-2">${escapeHtml(p.isi)}</p>
+            <p class="text-sm text-slate-200 whitespace-pre-line my-2">${escapeHtml(p.isi)}</p>
             <div class="flex justify-end">
-              <button onclick='deletePesan("${escapeAttr(p.id_pesan)}")' class="text-xs px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white">
+              <button onclick='deletePesan("${escapeAttr(p.id_pesan)}")' class="text-xs px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">
                 Hapus Pesan
               </button>
             </div>
@@ -854,11 +1389,11 @@
       const stdBtn = document.getElementById("modeStdBtn");
       const thmBtn = document.getElementById("modeThmBtn");
       if (mode === "standard") {
-        stdBtn.className = "px-3 py-1 rounded bg-slate-900 text-white font-semibold";
-        thmBtn.className = "px-3 py-1 rounded bg-white border text-slate-700 font-semibold";
+        stdBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold";
+        thmBtn.className = "px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold";
       } else {
-        thmBtn.className = "px-3 py-1 rounded bg-slate-900 text-white font-semibold";
-        stdBtn.className = "px-3 py-1 rounded bg-white border text-slate-700 font-semibold";
+        thmBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold";
+        stdBtn.className = "px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold";
       }
       if (activeNotaItem) {
         document.getElementById("notaPreviewBox").innerHTML = buildNotaHTML(activeNotaItem, mode);
@@ -874,7 +1409,7 @@
         return `
           <div style="width: 58mm; max-width: 100%; margin: 0 auto; font-family: monospace; font-size: 11px; line-height: 1.45; color: #000;">
             <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 6px; margin-bottom: 6px;">
-              <div style="font-weight: bold; font-size: 13px;">${escapeHtml(NAMA_TOKO)}</div>
+              <div style="font-weight: bold; font-size: 13px; text-transform: uppercase;">${escapeHtml(NAMA_TOKO)}</div>
               <div style="font-size: 10px;">${escapeHtml(ALAMAT_TOKO)}</div>
             </div>
             <div>Kode   : <b>${escapeHtml(item.kode_servis)}</b></div>
@@ -901,8 +1436,8 @@
         <div style="max-width: 680px; margin: 0 auto; font-family: Arial, sans-serif; font-size: 13px; color: #111; border: 1px solid #333; padding: 18px;">
           <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #111; padding-bottom: 10px; margin-bottom: 14px;">
             <div>
-              <div style="font-size: 18px; font-weight: bold;">${escapeHtml(NAMA_TOKO)}</div>
-              <div style="font-size: 12px; color: #444;">${escapeHtml(ALAMAT_TOKO)}</div>
+              <div style="font-size: 18px; font-weight: bold; text-transform: uppercase;">${escapeHtml(NAMA_TOKO)}</div>
+              <div style="font-size: 11px; color: #444; max-width: 340px;">${escapeHtml(ALAMAT_TOKO)}</div>
             </div>
             <div style="text-align: right;">
               <div style="font-weight: bold; font-size: 14px;">NOTA SERVIS</div>
