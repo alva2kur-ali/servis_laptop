@@ -1481,14 +1481,20 @@
       }
     }
 
+        const LOGO_CAP_NOTA = "cap-trinur.png";
+
     function buildNotaHTML(item, mode) {
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
       const keluhan = escapeHtml(item.keluhan || "-");
       const tindakan = escapeHtml(item.tindakan || "-");
+      const logoImg = `<img src="${LOGO_CAP_NOTA}" alt="Cap Servis Laptop Trinur" style="width:68px;height:68px;object-fit:contain;flex-shrink:0;" />`;
 
       if (mode === "thermal") {
         return `
           <div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;line-height:1.45;">
+            <div style="text-align:center;margin-bottom:6px;">
+              <img src="${LOGO_CAP_NOTA}" alt="Cap Servis Laptop Trinur" style="width:54px;height:54px;object-fit:contain;display:inline-block;" />
+            </div>
             <b>${escapeHtml(NAMA_TOKO)}</b><br>
             Kode: ${escapeHtml(item.kode_servis)}<br>
             Nama: ${escapeHtml(item.nama_pelanggan)}<br>
@@ -1502,8 +1508,15 @@
       }
 
       return `
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.5;">
-          <b>${escapeHtml(NAMA_TOKO)}</b> — Kode: <b>${escapeHtml(item.kode_servis)}</b><br>
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.5;position:relative;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd5e1;padding-bottom:10px;margin-bottom:10px;">
+            <div>
+              <b style="font-size:15px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</b><br>
+              <span style="font-size:11px;color:#475569;">${escapeHtml(ALAMAT_TOKO)}</span>
+            </div>
+            ${logoImg}
+          </div>
+          Kode: <b>${escapeHtml(item.kode_servis)}</b><br>
           Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>
           Unit: ${escapeHtml(item.tipe_laptop)}<br>
           Keluhan: ${keluhan}<br>
