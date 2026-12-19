@@ -1505,9 +1505,9 @@
       `;
     }
 
-    function capBadgeHTML(sizePx, isThermal) {
+       function capBadgeHTML(sizePx, isThermal) {
       const fallbackId = `capSvg_${isThermal ? "t" : "s"}_${Math.random().toString(36).slice(2, 7)}`;
-      const alignStyle = isThermal ? "margin:0 auto 6px;" : "";
+      const alignStyle = isThermal ? "margin:0 auto 4px;" : "";
       return `
         <div style="width:${sizePx}px;height:${sizePx}px;${alignStyle}flex-shrink:0;position:relative;">
           <img
@@ -1522,72 +1522,100 @@
     }
 
     function buildNotaHTML(item, mode) {
-      const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
+      const biaya = Number(item.biaya_final) > 0
+        ? formatRupiah(item.biaya_final)
+        : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
+      const kode = escapeHtml(item.kode_servis || "-");
+      const nama = escapeHtml(item.nama_pelanggan || "-");
+      const unit = escapeHtml(item.tipe_laptop || "-");
       const keluhan = escapeHtml(item.keluhan || "-");
       const tindakan = escapeHtml(item.tindakan || "-");
+      const status = escapeHtml(item.status || "-");
       const garansi = escapeHtml(item.garansi || "-");
+      const tglMasuk = escapeHtml(item.tanggal_masuk || "-");
 
       if (mode === "thermal") {
         return `
-          <div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;line-height:1.45;">
-            ${capBadgeHTML(62, true)}
-            <div style="text-align:center;margin-bottom:6px;">
-              <b>${escapeHtml(NAMA_TOKO)}</b><br>
-              <span style="font-size:9px;">Padalarang • Bandung Barat</span>
+          <div style="width:58mm;margin:0 auto;font-family:'Courier New',monospace;font-size:11.5px;color:#0f172a;line-height:1.45;">
+            ${capBadgeHTML(72, true)}
+            <div style="text-align:center;border-bottom:1px dashed #334155;padding-bottom:6px;margin-bottom:7px;">
+              <div style="font-weight:800;font-size:13px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</div>
+              <div style="font-size:9.5px;color:#475569;">Padalarang • Kab. Bandung Barat</div>
             </div>
-            Kode: ${escapeHtml(item.kode_servis)}<br>
-            Nama: ${escapeHtml(item.nama_pelanggan)}<br>
-            Unit: ${escapeHtml(item.tipe_laptop)}<br>
-            Keluhan: ${keluhan}<br>
-            Tindakan: ${tindakan}<br>
-            Status: ${escapeHtml(item.status)}<br>
-            Garansi: ${garansi}<br>
-            Biaya: <b>${biaya}</b>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;">
+              <tr><td style="padding:1.5px 0;color:#475569;">Kode</td><td style="padding:1.5px 0;text-align:right;font-weight:700;">${kode}</td></tr>
+              <tr><td style="padding:1.5px 0;color:#475569;">Nama</td><td style="padding:1.5px 0;text-align:right;">${nama}</td></tr>
+              <tr><td style="padding:1.5px 0;color:#475569;">Unit</td><td style="padding:1.5px 0;text-align:right;">${unit}</td></tr>
+              <tr><td style="padding:1.5px 0;color:#475569;">Status</td><td style="padding:1.5px 0;text-align:right;font-weight:700;">${status}</td></tr>
+              <tr><td style="padding:1.5px 0;color:#475569;">Garansi</td><td style="padding:1.5px 0;text-align:right;">${garansi}</td></tr>
+            </table>
+            <div style="border-top:1px dashed #334155;margin-top:6px;padding-top:6px;">
+              <div><b>Keluhan:</b> ${keluhan}</div>
+              <div style="margin-top:2px;"><b>Tindakan:</b> ${tindakan}</div>
+            </div>
+            <div style="border-top:1px dashed #334155;margin-top:7px;padding-top:6px;display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+              <span>TOTAL</span>
+              <span>${biaya}</span>
+            </div>
+            <div style="text-align:center;font-size:9.5px;color:#475569;margin-top:8px;">
+              Simpan nota ini sebagai bukti servis
+            </div>
           </div>
         `;
       }
 
       return `
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.55;position:relative;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1.5px solid #1d4ed8;padding-bottom:10px;margin-bottom:10px;">
-            <div>
-              <b style="font-size:15px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</b><br>
-              <span style="font-size:11px;color:#475569;">${escapeHtml(ALAMAT_TOKO)}</span>
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#0f172a;border:1.5px solid #1e3a8a;border-radius:10px;padding:18px;line-height:1.5;background:#ffffff;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:2px solid #1d4ed8;padding-bottom:12px;margin-bottom:14px;">
+            <div style="min-width:0;">
+              <div style="font-size:18px;font-weight:800;color:#1d4ed8;letter-spacing:0.2px;">${escapeHtml(NAMA_TOKO)}</div>
+              <div style="font-size:11.5px;color:#475569;margin-top:2px;">${escapeHtml(ALAMAT_TOKO)}</div>
+              <div style="font-size:11px;color:#334155;margin-top:4px;">No. Nota: <b>${kode}</b> &bull; Masuk: ${tglMasuk}</div>
             </div>
-            ${capBadgeHTML(76, false)}
+            ${capBadgeHTML(86, false)}
           </div>
-          Kode: <b>${escapeHtml(item.kode_servis)}</b><br>
-          Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>
-          Unit: ${escapeHtml(item.tipe_laptop)}<br>
-          Keluhan: ${keluhan}<br>
-          Tindakan: ${tindakan}<br>
-          Status: <b>${escapeHtml(item.status)}</b><br>
-          Garansi: ${garansi}<br>
-          Biaya: <b>${biaya}</b>
+
+          <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
+            <tr>
+              <td style="padding:5px 6px;width:130px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;">Pelanggan</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;font-weight:600;">${nama}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 6px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;">Unit Laptop</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${unit}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 6px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;vertical-align:top;">Keluhan</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${keluhan}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 6px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;vertical-align:top;">Tindakan</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${tindakan}</td>
+            </tr>
+            <tr>
+              <td style="padding:5px 6px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;">Status</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">
+                <span style="display:inline-block;padding:2px 9px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-weight:700;font-size:11.5px;">${status}</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:5px 6px;color:#475569;font-weight:600;border-bottom:1px solid #e2e8f0;">Garansi</td>
+              <td style="padding:5px 6px;border-bottom:1px solid #e2e8f0;">${garansi}</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 6px;color:#0f172a;font-weight:700;font-size:13.5px;">Total Biaya</td>
+              <td style="padding:8px 6px;color:#1d4ed8;font-weight:800;font-size:15px;">${biaya}</td>
+            </tr>
+          </table>
+
+          <div style="margin-top:14px;padding-top:10px;border-top:1px dashed #94a3b8;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;color:#475569;">
+            <div>Terima kasih telah mempercayakan unit Anda.</div>
+            <div style="text-align:center;min-width:130px;">
+              <div>Hormat kami,</div>
+              <div style="margin-top:28px;font-weight:700;color:#0f172a;">Teknisi Trinur</div>
+            </div>
+          </div>
         </div>
       `;
     }
-
-    function triggerPrint() {
-      if (!activeNotaItem) return;
-      const printArea = document.getElementById("printArea");
-      printArea.innerHTML = buildNotaHTML(activeNotaItem, activeNotaMode);
-      printArea.classList.remove("hidden");
-      window.print();
-      printArea.classList.add("hidden");
-    }
-
-    function formatRupiah(num) { return "Rp " + Number(num || 0).toLocaleString("id-ID"); }
-    function maskPhone(phone) {
-      const s = String(phone || "");
-      return s.length <= 5 ? s : s.slice(0, 4) + "****" + s.slice(-3);
-    }
-    function escapeHtml(str) {
-      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function escapeAttr(str) {
-      return String(str ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
-    }
-  </script>
-</body>
 </html>
