@@ -694,8 +694,9 @@
         </div>
       </div>
       <div id="notaPreviewBox" class="rounded-xl p-4 bg-white text-slate-900 shadow-inner overflow-x-auto"></div>
-      <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-white/10">
+      <div class="flex flex-wrap justify-end gap-2 mt-4 pt-3 border-t border-white/10">
         <button type="button" onclick="closeNotaModal()" class="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-sm">Tutup</button>
+        <button type="button" onclick="sendNotaWA()" class="px-4 py-2 rounded-xl bg-sky-500 text-slate-950 font-bold text-sm">📲 Kirim Nota WA</button>
         <button type="button" onclick="triggerPrint()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">🖨️ Cetak Nota</button>
       </div>
     </div>
@@ -705,7 +706,7 @@
 
   <script>
     // ================= KONFIGURASI =================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIngfcFnQWQENVHBDH7dXPrwJ6Q-o4oXBnRAUNv4crpdqLQPGINCzAM5VKX8bCr5_v/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzf7ovcxHy3TOHfzQBxfEgcO_FhlOfwU4EP1gf-yT3uKaZQcuPkEgzXcexuwcK0V-4_/exec";
     const SHEET_NAME_PESAN = "PesanTestimoni";
     const ADMIN_PIN = "445566";
     const NAMA_TOKO = "Servis Laptop Trinur";
@@ -994,15 +995,14 @@
           estimasi_biaya: Number(rowVals[8]) || 0,
           biaya_final: Number(rowVals[9]) || 0,
           status: String(rowVals[10] || "Antre").trim() || "Antre",
-          tanggal_selesai: formatSheetDate(rowVals[11]),
-          teknisi: String(rowVals[12] || "-").trim(),
-          garansi: String(rowVals[13] || "-").trim()
+          teknisi: String(rowVals[11] || "-").trim(),
+          garansi: String(rowVals[12] || "-").trim()
         };
       }
 
       return {
         kode_servis: String(pickFromMap(map, ["kode_servis", "kode"], rowVals ? rowVals[0] : "")).trim(),
-        tanggal_masuk: formatSheetDate(pickFromMap(map, ["tanggal_masuk", "tanggal"], rowVals ? rowVals[1] : "")),
+        tanggal_masuk: formatSheetDate(pickFromMap(map, ["tanggal_masuk", "tglstr", "tanggal"], rowVals ? rowVals[1] : "")),
         nama_pelanggan: String(pickFromMap(map, ["nama_pelanggan", "nama"], rowVals ? rowVals[2] : "")).trim(),
         no_wa: String(pickFromMap(map, ["no_wa", "wa", "kontak"], rowVals ? rowVals[3] : "")).trim(),
         tipe_laptop: String(pickFromMap(map, ["tipe_laptop", "tipe", "unit"], rowVals ? rowVals[4] : "")).trim(),
@@ -1012,8 +1012,8 @@
         estimasi_biaya: Number(pickFromMap(map, ["estimasi_biaya"], rowVals ? rowVals[8] : 0)) || 0,
         biaya_final: Number(pickFromMap(map, ["biaya_final"], rowVals ? rowVals[9] : 0)) || 0,
         status: String(pickFromMap(map, ["status"], rowVals ? rowVals[10] : "Antre")).trim() || "Antre",
-        teknisi: String(pickFromMap(map, ["teknisi"], rowVals ? rowVals[12] : "-")).trim() || "-",
-        garansi: String(pickFromMap(map, ["garansi"], rowVals ? rowVals[13] : "-")).trim() || "-"
+        teknisi: String(pickFromMap(map, ["teknisi"], rowVals ? rowVals[11] : "-")).trim() || "-",
+        garansi: String(pickFromMap(map, ["garansi"], rowVals ? rowVals[12] : "-")).trim() || "-"
       };
     }
 
@@ -1147,7 +1147,6 @@
             <td class="p-3.5 align-top text-xs">
               <div class="text-slate-200">${escapeHtml(item.tindakan || "-")}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Teknisi: ${escapeHtml(item.teknisi || "-")}</div>
-              ${item.tanggal_selesai ? `<div class="text-[10px] text-emerald-300 mt-0.5">Selesai: ${escapeHtml(item.tanggal_selesai)}</div>` : ""}
             </td>
             <td class="p-3.5 align-top">${biayaText}</td>
             <td class="p-3.5 align-top">${statusCell}</td>
@@ -1301,6 +1300,37 @@
       if (phone.startsWith("0")) phone = "62" + phone.slice(1);
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
       const teks = `Halo Kak *${item.nama_pelanggan}*,\nUpdate servis laptop Anda di *${NAMA_TOKO}*:\n\n• Kode: *${item.kode_servis}*\n• Unit: ${item.tipe_laptop}\n• Status: *${item.status.toUpperCase()}*\n• Biaya: *${biaya}*`;
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(teks)}`, "_blank");
+    }
+
+    function sendNotaWA() {
+      const item = activeNotaItem;
+      if (!item) return;
+      let phone = String(item.no_wa || "").replace(/[^0-9]/g, "");
+      if (phone.startsWith("0")) phone = "62" + phone.slice(1);
+      if (!phone) return alert("Nomor WhatsApp pelanggan belum diisi.");
+
+      const biaya = Number(item.biaya_final) > 0
+        ? formatRupiah(item.biaya_final)
+        : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
+
+      const teks =
+        `*NOTA SERVIS — ${NAMA_TOKO}*\n` +
+        `${ALAMAT_TOKO}\n` +
+        `────────────────────\n` +
+        `Kode Nota : *${item.kode_servis}*\n` +
+        `Tgl Masuk : ${item.tanggal_masuk || "-"}\n` +
+        `Pelanggan : ${item.nama_pelanggan}\n` +
+        `Unit      : ${item.tipe_laptop}\n` +
+        `Keluhan   : ${item.keluhan || "-"}\n` +
+        `Tindakan  : ${item.tindakan || "-"}\n` +
+        `Status    : *${String(item.status || "-").toUpperCase()}*\n` +
+        `Garansi   : ${item.garansi || "-"}\n` +
+        `Teknisi   : ${item.teknisi || "-"}\n` +
+        `Total     : *${biaya}*\n` +
+        `────────────────────\n` +
+        `Simpan pesan ini sebagai bukti servis.`;
+
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(teks)}`, "_blank");
     }
 
@@ -1635,7 +1665,7 @@
       return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
     function escapeAttr(str) {
-      return String(str ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      return String(str ?? "").replace(/'/g, "\'").replace(/"/g, "&quot;");
     }
   </script>
 </body>
