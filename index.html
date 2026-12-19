@@ -872,60 +872,104 @@
       }
     }
 
-     // ================= NORMALISASI DATA SPREADSHEET =================
-    function pickField(obj, keys, fallback = "") {
-      if (!obj || typeof obj !== "object") return fallback;
-      const objKeys = Object.keys(obj);
-      for (const k of keys) {
-        const target = k.toLowerCase().trim();
-        // Cocokkan langsung atau tanpa peduli huruf besar/kecil & spasi
-        const foundKey = objKeys.find(ok => ok.toLowerCase().trim() === target);
-        if (foundKey && obj[foundKey] !== undefined && obj[foundKey] !== null && String(obj[foundKey]).trim() !== "") {
-          return obj[foundKey];
+     // ================= NORMALISASI DATA SPREADSHEET (TANPA UBAH CODE.GS) =================
+    function cleanKey(k) {
+      return String(k ?? "")
+        .replace(/[\u00A0\u200B\uFEFF]/g, " ")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "_");
+    }
+
+    function buildCleanMap(obj) {
+      const map = {};
+      if (!obj || typeof obj !== "object") return map;
+      for (const [k, v] of Object.entries(obj)) {
+        const ck = cleanKey(k);
+        if (ck && !(ck in map)) {
+          map[ck] = v;
+        }
+      }
+      return map;
+    }
+
+    function pickFromMap(map, candidates, fallback = "") {
+      for (const c of candidates) {
+        const key = cleanKey(c);
+        if (key in map && map[key] !== undefined && map[key] !== null && String(map[key]).trim() !== "") {
+          return map[key];
+        }
+      }
+      for (const [k, v] of Object.entries(map)) {
+        if (v === undefined || v === null || String(v).trim() === "") continue;
+        if (candidates.some(c => k.includes(cleanKey(c)))) {
+          return v;
         }
       }
       return fallback;
     }
 
+    function formatSheetDate(val) {
+      if (val === undefined || val === null) return "";
+      const s = String(val).trim();
+      if (!s) return "";
+      const d = new Date(s);
+      if (!Number.isNaN(d.getTime()) && (s.includes("T") || s.includes("GMT") || s.includes("UTC"))) {
+        return d.toLocaleString("id-ID", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+      return s;
+    }
+
     function normalizePesanRow(raw) {
-      // 1. Jika Apps Script mengirim berupa ARRAY per baris (urutan kolom A - H)
       if (Array.isArray(raw)) {
         const tipeRaw = String(raw[2] || "").trim().toLowerCase();
         const statusRaw = String(raw[7] || "Tampil").trim();
         return {
           id_pesan: String(raw[0] || "").trim(),
-          tanggal: String(raw[1] || "").trim(),
+          tanggal: formatSheetDate(raw[1]),
           tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
-          nama: String(raw[3] || "Anonim").trim(),
-          kontak_atau_unit: String(raw[4] || "-").trim(),
-          rating: String(raw[5] || "-").trim(),
+          nama: String(raw[3] || "Anonim").trim() || "Anonim",
+          kontak_atau_unit: String(raw[4] || "-").trim() || "-",
+          rating: String(raw[5] || "-").trim() || "-",
           isi: String(raw[6] || "").trim(),
           status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
         };
       }
 
-      // 2. Jika Apps Script mengirim berupa OBJECT (tidak peduli huruf besar/kecil)
-      const objKeys = Object.keys(raw || {});
-      const tipeKey = objKeys.find(k => k.toLowerCase().includes("tipe") || k.toLowerCase().includes("jenis"));
-      const tipeRaw = String(tipeKey ? raw[tipeKey] : pickField(raw, ["tipe"], "")).trim().toLowerCase();
+      const map = buildCleanMap(raw);
+      const vals = Object.values(raw || {});
 
-      const statusKey = objKeys.find(k => k.toLowerCase().includes("status"));
-      const statusRaw = String(statusKey ? raw[statusKey] : pickField(raw, ["status_tampil", "status"], "Tampil")).trim();
+      const tipeRaw = String(pickFromMap(map, ["tipe", "tipe_pesan_testimoni", "jenis"], vals[2] ?? "")).trim().toLowerCase();
+      const tipe = tipeRaw.includes("testi") ? "Testimoni" : "Pesan";
 
-      const kontakKey = objKeys.find(k => k.toLowerCase().includes("kontak") || k.toLowerCase().includes("unit") || k.toLowerCase().includes("wa"));
-      const kontakVal = kontakKey ? raw[kontakKey] : pickField(raw, ["kontak_atau_unit", "kontak", "unit"], "-");
+      const statusRaw = String(pickFromMap(map, ["status_tampil", "status", "tampil"], vals[7] ?? "Tampil")).trim();
+      const status_tampil = statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil");
+
+      const id_pesan = String(pickFromMap(map, ["id_pesan", "id"], vals[0] ?? "")).trim();
+      const tanggal = formatSheetDate(pickFromMap(map, ["tanggal", "timestamp", "waktu"], vals[1] ?? ""));
+      const nama = String(pickFromMap(map, ["nama", "nama_pengirim", "pengirim"], vals[3] ?? "Anonim")).trim() || "Anonim";
+      const kontak_atau_unit = String(pickFromMap(map, ["kontak_atau_unit", "kontak", "unit", "no_wa", "hp"], vals[4] ?? "-")).trim() || "-";
+      const rating = String(pickFromMap(map, ["rating", "bintang", "nilai"], vals[5] ?? "-")).trim() || "-";
+      const isi = String(pickFromMap(map, ["isi", "pesan", "ulasan", "testimoni", "komentar"], vals[6] ?? "")).trim();
 
       return {
-        id_pesan: String(pickField(raw, ["id_pesan", "id"], "")).trim(),
-        tanggal: String(pickField(raw, ["tanggal", "timestamp", "waktu"], "")).trim(),
-        tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
-        nama: String(pickField(raw, ["nama", "nama_pengirim"], "Anonim")).trim(),
-        kontak_atau_unit: String(kontakVal || "-").trim(),
-        rating: String(pickField(raw, ["rating", "bintang"], "-")).trim(),
-        isi: String(pickField(raw, ["isi", "pesan", "ulasan"], "")).trim(),
-        status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
+        id_pesan,
+        tanggal,
+        tipe,
+        nama,
+        kontak_atau_unit,
+        rating,
+        isi,
+        status_tampil
       };
     }
+
     function setServerStatus(ok, label) {
       const dot = document.getElementById("serverDot");
       const text = document.getElementById("serverStatusText");
