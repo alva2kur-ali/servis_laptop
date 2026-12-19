@@ -150,7 +150,7 @@
 
     /* ================= PRINT ================= */
     @media print {
-      body { background: #fff !important; color: #000 !important; }
+      body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea {
@@ -245,7 +245,7 @@
       <nav class="space-y-1.5 text-sm" aria-label="Menu Utama">
         <button onclick="switchTab('servis')" id="tab-servis"
           class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
-         <span class="text-2xl leading-none">💻</span>
+          <span class="text-lg">💻</span>
           <div>
             <div class="font-semibold leading-tight">Fitur Servis</div>
             <div class="text-[10px] text-slate-400">Cek status, antrean & nota</div>
@@ -705,12 +705,14 @@
 
   <script>
     // ================= KONFIGURASI =================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxCdeAgoqognPU6mhCZTp9l_D7gTVLpaf86wPlESMoiBWTwZZ6Qkoa3CK_3880elNzs/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwI8pP8_GxlHdmdglS-8wLRBzVxmNE6NVpljPR9FP1riItGWuLn9UBiq7VzJPet-RQ/exec";
     const SHEET_NAME_PESAN = "PesanTestimoni";
     const ADMIN_PIN = "445566";
     const NAMA_TOKO = "Servis Laptop Trinur";
     const ALAMAT_TOKO = "Desa Laksanamekar Rt. 06 Rw. 05 Padalarang Kab. Bandung Barat • WA: 6281394119545";
     const WA_TEKNISI = "6281394119545";
+    // Pakai file lokal jika ada, lalu otomatis jatuh ke cap SVG biru jika file belum terupload
+    const LOGO_CAP_FILE = "cap-trinur.png";
     // ===============================================
 
     let isAdmin = false;
@@ -1107,7 +1109,6 @@
       };
       const statusOptions = ["Antre", "Dicek", "Proses", "Selesai", "Diambil", "Batal"];
 
-      // Render Desktop Table
       tbody.innerHTML = filtered.map(item => {
         const badge = badgeMap[item.status] || "bg-white/10 text-slate-200";
         const biayaText = item.biaya_final > 0
@@ -1162,7 +1163,6 @@
         `;
       }).join("");
 
-      // Render Mobile Cards
       mobileContainer.innerHTML = filtered.map(item => {
         const badge = badgeMap[item.status] || "bg-white/10 text-slate-200";
         const biayaText = item.biaya_final > 0
@@ -1481,42 +1481,80 @@
       }
     }
 
-        const LOGO_CAP_NOTA = "cap-trinur.png";
+    function capStampSVG(sizePx) {
+      return `
+        <svg width="${sizePx}" height="${sizePx}" viewBox="0 0 180 180" style="display:block;flex-shrink:0;" aria-label="Cap Servis Laptop Trinur">
+          <defs>
+            <path id="topArc" d="M 24,90 A 66,66 0 1,1 156,90" />
+            <path id="botArc" d="M 158,92 A 68,68 0 0,1 22,92" />
+          </defs>
+          <circle cx="90" cy="90" r="82" fill="none" stroke="#1d4ed8" stroke-width="3.5" />
+          <circle cx="90" cy="90" r="75" fill="none" stroke="#1d4ed8" stroke-width="1.8" />
+          <circle cx="90" cy="90" r="53" fill="none" stroke="#1d4ed8" stroke-width="1.5" />
+          <text fill="#1d4ed8" font-size="13.5" font-weight="800" font-family="Arial,sans-serif" letter-spacing="1.6">
+            <textPath href="#topArc" startOffset="50%" text-anchor="middle">SERVIS LAPTOP TRINUR</textPath>
+          </text>
+          <text fill="#1d4ed8" font-size="10.5" font-weight="700" font-family="Arial,sans-serif" letter-spacing="1.1">
+            <textPath href="#botArc" startOffset="50%" text-anchor="middle">PADALARANG • KBB</textPath>
+          </text>
+          <rect x="65" y="54" width="50" height="31" rx="3" fill="none" stroke="#1d4ed8" stroke-width="3" />
+          <path d="M56 89H124L129 96H51L56 89Z" fill="#1d4ed8" />
+          <text x="90" y="114" text-anchor="middle" fill="#1d4ed8" font-size="15" font-weight="900" font-family="Arial,sans-serif">TRINUR</text>
+          <text x="90" y="126" text-anchor="middle" fill="#1d4ed8" font-size="7.5" font-weight="700" font-family="Arial,sans-serif">SERVIS &amp; UPGRADE</text>
+        </svg>
+      `;
+    }
 
-        const LOGO_CAP_NOTA = "cap-trinur.png";
+    function capBadgeHTML(sizePx, isThermal) {
+      const fallbackId = `capSvg_${isThermal ? "t" : "s"}_${Math.random().toString(36).slice(2, 7)}`;
+      const alignStyle = isThermal ? "margin:0 auto 6px;" : "";
+      return `
+        <div style="width:${sizePx}px;height:${sizePx}px;${alignStyle}flex-shrink:0;position:relative;">
+          <img
+            src="${LOGO_CAP_FILE}"
+            alt="Cap Servis Laptop Trinur"
+            style="width:${sizePx}px;height:${sizePx}px;object-fit:contain;display:block;"
+            onerror="this.style.display='none';const fb=document.getElementById('${fallbackId}');if(fb)fb.style.display='block';"
+          />
+          <div id="${fallbackId}" style="display:none;">${capStampSVG(sizePx)}</div>
+        </div>
+      `;
+    }
 
     function buildNotaHTML(item, mode) {
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
       const keluhan = escapeHtml(item.keluhan || "-");
       const tindakan = escapeHtml(item.tindakan || "-");
-      const logoImg = `<img src="${LOGO_CAP_NOTA}" alt="Cap Servis Laptop Trinur" style="width:68px;height:68px;object-fit:contain;flex-shrink:0;" />`;
+      const garansi = escapeHtml(item.garansi || "-");
 
       if (mode === "thermal") {
         return `
           <div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;line-height:1.45;">
+            ${capBadgeHTML(62, true)}
             <div style="text-align:center;margin-bottom:6px;">
-              <img src="${LOGO_CAP_NOTA}" alt="Cap Servis Laptop Trinur" style="width:54px;height:54px;object-fit:contain;display:inline-block;" />
+              <b>${escapeHtml(NAMA_TOKO)}</b><br>
+              <span style="font-size:9px;">Padalarang • Bandung Barat</span>
             </div>
-            <b>${escapeHtml(NAMA_TOKO)}</b><br>
             Kode: ${escapeHtml(item.kode_servis)}<br>
             Nama: ${escapeHtml(item.nama_pelanggan)}<br>
             Unit: ${escapeHtml(item.tipe_laptop)}<br>
             Keluhan: ${keluhan}<br>
             Tindakan: ${tindakan}<br>
             Status: ${escapeHtml(item.status)}<br>
-            Biaya: ${biaya}
+            Garansi: ${garansi}<br>
+            Biaya: <b>${biaya}</b>
           </div>
         `;
       }
 
       return `
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.5;position:relative;">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1px solid #cbd5e1;padding-bottom:10px;margin-bottom:10px;">
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.55;position:relative;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border-bottom:1.5px solid #1d4ed8;padding-bottom:10px;margin-bottom:10px;">
             <div>
               <b style="font-size:15px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</b><br>
               <span style="font-size:11px;color:#475569;">${escapeHtml(ALAMAT_TOKO)}</span>
             </div>
-            ${logoImg}
+            ${capBadgeHTML(76, false)}
           </div>
           Kode: <b>${escapeHtml(item.kode_servis)}</b><br>
           Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>
@@ -1524,11 +1562,11 @@
           Keluhan: ${keluhan}<br>
           Tindakan: ${tindakan}<br>
           Status: <b>${escapeHtml(item.status)}</b><br>
+          Garansi: ${garansi}<br>
           Biaya: <b>${biaya}</b>
         </div>
       `;
     }
-
 
     function triggerPrint() {
       if (!activeNotaItem) return;
