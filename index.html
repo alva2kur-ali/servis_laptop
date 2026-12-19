@@ -1483,6 +1483,8 @@
 
         const LOGO_CAP_NOTA = "cap-trinur.png";
 
+        const LOGO_CAP_NOTA = "cap-trinur.png";
+
     function buildNotaHTML(item, mode) {
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
       const keluhan = escapeHtml(item.keluhan || "-");
@@ -1526,6 +1528,7 @@
         </div>
       `;
     }
+
 
     function triggerPrint() {
       if (!activeNotaItem) return;
