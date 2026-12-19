@@ -148,6 +148,7 @@
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
 
+    /* ================= PRINT ================= */
     @media print {
       body { background: #fff !important; color: #000 !important; }
       body * { visibility: hidden; }
@@ -177,8 +178,8 @@
 
   <!-- HEADER MOBILE -->
   <div class="lg:hidden glass-sidebar sticky top-0 z-40 px-4 py-3 flex items-center justify-between border-b border-white/10 no-print">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-fuchsia-500 to-amber-300 p-0.5 shadow-lg">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-sky-400 via-fuchsia-500 to-amber-300 p-0.5 shadow-lg">
         <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
           <svg class="w-5 h-5 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <rect x="3" y="4" width="18" height="12" rx="2" />
@@ -187,14 +188,14 @@
           </svg>
         </div>
       </div>
-      <div>
-        <div class="font-bold text-sm tracking-wide bg-gradient-to-r from-sky-300 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+      <div class="min-w-0">
+        <div class="font-bold text-sm tracking-wide truncate bg-gradient-to-r from-sky-300 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
           Servis Laptop Trinur
         </div>
-        <div class="text-[10px] text-slate-400">Padalarang • Bandung Barat</div>
+        <div class="text-[10px] text-slate-400 truncate">Padalarang • Bandung Barat</div>
       </div>
     </div>
-    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white" aria-label="Menu">
+    <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0" aria-label="Menu">
       <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
       </svg>
@@ -204,7 +205,7 @@
   <div id="sidebarOverlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden lg:hidden no-print"></div>
 
   <!-- SIDEBAR KIRI -->
-  <aside id="leftSidebar" class="glass-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 no-print">
+  <aside id="leftSidebar" class="glass-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen w-72 max-w-[85vw] shrink-0 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 no-print">
     <div class="p-5 overflow-y-auto space-y-5">
       <div class="text-center pb-4 border-b border-white/10">
         <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-sky-400 via-fuchsia-400 to-amber-300 p-[2px] shadow-[0_0_25px_rgba(56,189,248,0.35)] mb-3 relative group">
@@ -310,14 +311,14 @@
       <div class="text-[11px] font-semibold tracking-wider uppercase bg-gradient-to-r from-sky-300 via-pink-300 to-amber-200 bg-clip-text text-transparent">
         ✨ Aplikasi by alimaskur ✨
       </div>
-      <div class="text-[10px] text-slate-500 mt-0.5">Cloud Serverless • v2.1</div>
+      <div class="text-[10px] text-slate-500 mt-0.5">Cloud Serverless • v2.2</div>
     </div>
   </aside>
 
   <!-- KONTEN UTAMA -->
   <div class="flex-1 flex flex-col min-w-0 relative z-10 no-print">
 
-    <div class="px-4 sm:px-8 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <div class="px-4 sm:px-6 lg:px-8 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 id="pageHeading" class="text-xl sm:text-2xl font-bold text-white tracking-tight">Dashboard & Tracking Servis</h2>
         <p id="pageSubheading" class="text-xs text-slate-400">Pantau status pengerjaan laptop secara real-time atau cetak nota servis.</p>
@@ -328,36 +329,36 @@
       </div>
     </div>
 
-    <main class="px-4 sm:px-8 py-4 flex-1 max-w-6xl w-full">
+    <main class="px-4 sm:px-6 lg:px-8 py-4 flex-1 max-w-6xl w-full">
 
       <!-- SECTION 1: FITUR SERVIS -->
       <section id="section-servis" class="space-y-5">
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div class="glass-card p-4 rounded-2xl border-l-4 border-amber-400">
-            <p class="text-xs text-slate-400 font-medium">Antre / Dicek</p>
-            <p id="statAntre" class="text-2xl font-extrabold text-amber-300 mt-1">0</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card p-3.5 sm:p-4 rounded-2xl border-l-4 border-amber-400">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Antre / Dicek</p>
+            <p id="statAntre" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">0</p>
           </div>
-          <div class="glass-card p-4 rounded-2xl border-l-4 border-sky-400">
-            <p class="text-xs text-slate-400 font-medium">Dalam Proses</p>
-            <p id="statProses" class="text-2xl font-extrabold text-sky-300 mt-1">0</p>
+          <div class="glass-card p-3.5 sm:p-4 rounded-2xl border-l-4 border-sky-400">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Dalam Proses</p>
+            <p id="statProses" class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-1">0</p>
           </div>
-          <div class="glass-card p-4 rounded-2xl border-l-4 border-emerald-400">
-            <p class="text-xs text-slate-400 font-medium">Selesai (Siap Ambil)</p>
-            <p id="statSelesai" class="text-2xl font-extrabold text-emerald-300 mt-1">0</p>
+          <div class="glass-card p-3.5 sm:p-4 rounded-2xl border-l-4 border-emerald-400">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Selesai (Siap Ambil)</p>
+            <p id="statSelesai" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-1">0</p>
           </div>
-          <div class="glass-card p-4 rounded-2xl border-l-4 border-fuchsia-400">
-            <p class="text-xs text-slate-400 font-medium">Total Pendapatan</p>
-            <p id="statOmzet" class="text-lg sm:text-xl font-extrabold text-fuchsia-300 mt-1">Rp 0</p>
+          <div class="glass-card p-3.5 sm:p-4 rounded-2xl border-l-4 border-fuchsia-400">
+            <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Total Pendapatan</p>
+            <p id="statOmzet" class="text-base sm:text-xl font-extrabold text-fuchsia-300 mt-1 truncate">Rp 0</p>
           </div>
         </div>
 
-        <div class="glass-card p-4 rounded-2xl flex flex-col sm:flex-row gap-3 justify-between">
+        <div class="glass-card p-3.5 sm:p-4 rounded-2xl flex flex-col sm:flex-row gap-3 justify-between">
           <div class="relative flex-1">
             <input type="text" id="searchServis" oninput="renderServis()"
               placeholder="Cari kode servis (SRV-...), nama pelanggan, atau tipe laptop..."
               class="glass-input w-full rounded-xl pl-4 pr-4 py-2.5 text-sm" />
           </div>
-          <select id="filterStatus" onchange="renderServis()" class="glass-input rounded-xl px-3.5 py-2.5 text-sm">
+          <select id="filterStatus" onchange="renderServis()" class="glass-input rounded-xl px-3.5 py-2.5 text-sm sm:w-44">
             <option value="">Semua Status</option>
             <option value="Antre">Antre</option>
             <option value="Dicek">Dicek</option>
@@ -368,7 +369,8 @@
           </select>
         </div>
 
-        <div class="glass-card rounded-2xl overflow-hidden">
+        <!-- TAMPILAN DESKTOP / TABLET (TABEL) -->
+        <div class="hidden md:block glass-card rounded-2xl overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -388,14 +390,19 @@
             </table>
           </div>
         </div>
+
+        <!-- TAMPILAN MOBILE (KARTU RESPONSIF) -->
+        <div id="servisCardsMobile" class="md:hidden space-y-3">
+          <div class="glass-card p-6 rounded-2xl text-center text-slate-400 text-sm">Memuat data servis dari cloud...</div>
+        </div>
       </section>
 
       <!-- SECTION 2: HUB. TEKNISI -->
       <section id="section-teknisi" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="glass-card iridescent-border p-6 rounded-2xl space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <div class="glass-card iridescent-border p-5 sm:p-6 rounded-2xl space-y-4">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">
+              <div class="w-12 h-12 shrink-0 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-2xl">
                 👨‍🔧
               </div>
               <div>
@@ -405,11 +412,11 @@
             </div>
 
             <div class="space-y-2.5 text-sm text-slate-300 bg-white/5 p-4 rounded-xl border border-white/10">
-              <div class="flex justify-between gap-2">
+              <div class="flex flex-wrap justify-between gap-2">
                 <span class="text-slate-400">WhatsApp Teknisi:</span>
                 <span class="font-semibold text-emerald-300">0813-9411-9545</span>
               </div>
-              <div class="flex justify-between gap-2">
+              <div class="flex flex-wrap justify-between gap-2">
                 <span class="text-slate-400">Jam Operasional:</span>
                 <span class="font-semibold">Senin – Minggu (08.00 – 21.00 WIB)</span>
               </div>
@@ -432,7 +439,7 @@
             </div>
           </div>
 
-          <div class="glass-card p-6 rounded-2xl">
+          <div class="glass-card p-5 sm:p-6 rounded-2xl">
             <h3 class="text-base font-bold text-white mb-1">Format Konsultasi Cepat via WhatsApp</h3>
             <p class="text-xs text-slate-400 mb-4">Isi data singkat di bawah, pesan akan otomatis terformat ke WhatsApp teknisi.</p>
             <form onsubmit="kirimWATeknisi(event)" class="space-y-3 text-sm">
@@ -458,7 +465,7 @@
 
       <!-- SECTION 3: PESAN -->
       <section id="section-pesan" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
           <div class="glass-card p-5 rounded-2xl h-fit">
             <h3 class="text-base font-bold text-white mb-1">Kirim Pesan / Tanya Estimasi</h3>
             <p class="text-xs text-slate-400 mb-4">Tanyakan ketersediaan sparepart, estimasi biaya, atau jadwal antar unit.</p>
@@ -482,7 +489,10 @@
           </div>
 
           <div class="lg:col-span-2 glass-card p-5 rounded-2xl">
-            <h3 class="text-base font-bold text-white mb-3">Kotak Masuk Pesan</h3>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-base font-bold text-white">Kotak Masuk Pesan</h3>
+              <span id="pesanCount" class="hidden text-xs text-sky-300 bg-sky-500/15 px-3 py-1 rounded-full border border-sky-400/30">0 pesan</span>
+            </div>
             <div id="pesanAdminNotice" class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-sm">
               🔒 Daftar pesan masuk hanya ditampilkan saat <strong>Mode Admin</strong> aktif agar privasi nomor kontak pelanggan tetap aman.
             </div>
@@ -493,7 +503,7 @@
 
       <!-- SECTION 4: TESTIMONI -->
       <section id="section-testimoni" class="hidden space-y-6">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
           <div class="glass-card p-5 rounded-2xl h-fit">
             <h3 class="text-base font-bold text-white mb-1">Tulis Testimoni</h3>
             <p class="text-xs text-slate-400 mb-4">Bagikan pengalaman Anda setelah servis di Servis Laptop Trinur.</p>
@@ -531,7 +541,7 @@
               <h3 class="text-base font-bold text-white">Ulasan Pelanggan</h3>
               <span id="testiCount" class="text-xs text-sky-300 bg-sky-500/15 px-3 py-1 rounded-full border border-sky-400/30">0 ulasan</span>
             </div>
-            <div id="testimoniList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div id="testimoniList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <p class="text-slate-400 text-sm">Memuat testimoni...</p>
             </div>
           </div>
@@ -567,7 +577,7 @@
 
     </main>
 
-    <footer class="px-4 sm:px-8 py-4 border-t border-white/10 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
+    <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-white/10 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
       <span id="footerInfo">Servis Laptop Trinur • Padalarang, Kab. Bandung Barat</span>
       <span class="text-slate-500">Aplikasi by alimaskur</span>
     </footer>
@@ -599,8 +609,8 @@
   </div>
 
   <!-- MODAL INPUT / EDIT SERVIS -->
-  <div id="servisModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
-    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+  <div id="servisModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
         <h2 id="servisModalTitle" class="text-lg font-bold text-white">Input Servis Baru</h2>
         <button onclick="closeServisModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
@@ -670,20 +680,20 @@
   </div>
 
   <!-- MODAL NOTA -->
-  <div id="notaModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4 z-50 no-print">
-    <div class="glass-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
+  <div id="notaModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
+    <div class="glass-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl">
       <div class="flex justify-between items-center border-b border-white/10 pb-3 mb-4">
         <h3 class="text-lg font-bold text-white">Preview Nota Servis</h3>
         <button onclick="closeNotaModal()" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button>
       </div>
-      <div class="mb-4 flex items-center justify-between gap-2 bg-white/5 border border-white/10 p-2.5 rounded-xl text-xs">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-white/5 border border-white/10 p-2.5 rounded-xl text-xs">
         <span class="font-semibold text-slate-300">Ukuran Kertas:</span>
         <div class="flex gap-1.5">
           <button type="button" onclick="setNotaMode('standard')" id="modeStdBtn" class="px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold">Standar</button>
           <button type="button" onclick="setNotaMode('thermal')" id="modeThmBtn" class="px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold">Thermal</button>
         </div>
       </div>
-      <div id="notaPreviewBox" class="rounded-xl p-4 bg-white text-slate-900 shadow-inner"></div>
+      <div id="notaPreviewBox" class="rounded-xl p-4 bg-white text-slate-900 shadow-inner overflow-x-auto"></div>
       <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-white/10">
         <button type="button" onclick="closeNotaModal()" class="px-4 py-2 rounded-xl bg-white/10 text-slate-200 text-sm">Tutup</button>
         <button type="button" onclick="triggerPrint()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">🖨️ Cetak Nota</button>
@@ -872,21 +882,23 @@
       }
     }
 
-     // ================= NORMALISASI DATA SPREADSHEET (TANPA UBAH CODE.GS) =================
+    // ================= NORMALISASI DATA SPREADSHEET =================
     function cleanKey(k) {
       return String(k ?? "")
         .replace(/[\u00A0\u200B\uFEFF]/g, " ")
         .trim()
         .toLowerCase()
-        .replace(/\s+/g, "_");
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "");
     }
 
     function buildCleanMap(obj) {
       const map = {};
       if (!obj || typeof obj !== "object") return map;
       for (const [k, v] of Object.entries(obj)) {
+        if (k === "_rowValues") continue;
         const ck = cleanKey(k);
-        if (ck && !(ck in map)) {
+        if (ck && !(ck in map) && v !== undefined && v !== null && String(v).trim() !== "") {
           map[ck] = v;
         }
       }
@@ -896,12 +908,12 @@
     function pickFromMap(map, candidates, fallback = "") {
       for (const c of candidates) {
         const key = cleanKey(c);
-        if (key in map && map[key] !== undefined && map[key] !== null && String(map[key]).trim() !== "") {
+        if (key in map && String(map[key]).trim() !== "") {
           return map[key];
         }
       }
       for (const [k, v] of Object.entries(map)) {
-        if (v === undefined || v === null || String(v).trim() === "") continue;
+        if (String(v).trim() === "") continue;
         if (candidates.some(c => k.includes(cleanKey(c)))) {
           return v;
         }
@@ -927,47 +939,86 @@
     }
 
     function normalizePesanRow(raw) {
-      if (Array.isArray(raw)) {
-        const tipeRaw = String(raw[2] || "").trim().toLowerCase();
-        const statusRaw = String(raw[7] || "Tampil").trim();
+      const rowVals = Array.isArray(raw)
+        ? raw
+        : (Array.isArray(raw && raw._rowValues) ? raw._rowValues : null);
+
+      if (rowVals) {
+        const tipeRaw = String(rowVals[2] || "").trim().toLowerCase();
+        const statusRaw = String(rowVals[7] || "Tampil").trim();
         return {
-          id_pesan: String(raw[0] || "").trim(),
-          tanggal: formatSheetDate(raw[1]),
+          id_pesan: String(rowVals[0] || "").trim(),
+          tanggal: formatSheetDate(rowVals[1]),
           tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
-          nama: String(raw[3] || "Anonim").trim() || "Anonim",
-          kontak_atau_unit: String(raw[4] || "-").trim() || "-",
-          rating: String(raw[5] || "-").trim() || "-",
-          isi: String(raw[6] || "").trim(),
+          nama: String(rowVals[3] || "Anonim").trim() || "Anonim",
+          kontak_atau_unit: String(rowVals[4] || "-").trim() || "-",
+          rating: String(rowVals[5] || "-").trim() || "-",
+          isi: String(rowVals[6] || "").trim(),
           status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
         };
       }
 
       const map = buildCleanMap(raw);
-      const vals = Object.values(raw || {});
-
-      const tipeRaw = String(pickFromMap(map, ["tipe", "tipe_pesan_testimoni", "jenis"], vals[2] ?? "")).trim().toLowerCase();
-      const tipe = tipeRaw.includes("testi") ? "Testimoni" : "Pesan";
-
-      const statusRaw = String(pickFromMap(map, ["status_tampil", "status", "tampil"], vals[7] ?? "Tampil")).trim();
-      const status_tampil = statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil");
-
-      const id_pesan = String(pickFromMap(map, ["id_pesan", "id"], vals[0] ?? "")).trim();
-      const tanggal = formatSheetDate(pickFromMap(map, ["tanggal", "timestamp", "waktu"], vals[1] ?? ""));
-      const nama = String(pickFromMap(map, ["nama", "nama_pengirim", "pengirim"], vals[3] ?? "Anonim")).trim() || "Anonim";
-      const kontak_atau_unit = String(pickFromMap(map, ["kontak_atau_unit", "kontak", "unit", "no_wa", "hp"], vals[4] ?? "-")).trim() || "-";
-      const rating = String(pickFromMap(map, ["rating", "bintang", "nilai"], vals[5] ?? "-")).trim() || "-";
-      const isi = String(pickFromMap(map, ["isi", "pesan", "ulasan", "testimoni", "komentar"], vals[6] ?? "")).trim();
+      const tipeRaw = String(pickFromMap(map, ["tipe", "tipe_pesan_testi", "tipe_pesan_testimoni", "jenis"], "")).trim().toLowerCase();
+      const statusRaw = String(pickFromMap(map, ["status_tampil", "status", "tampil"], "Tampil")).trim();
 
       return {
-        id_pesan,
-        tanggal,
-        tipe,
-        nama,
-        kontak_atau_unit,
-        rating,
-        isi,
-        status_tampil
+        id_pesan: String(pickFromMap(map, ["id_pesan", "id"], "")).trim(),
+        tanggal: formatSheetDate(pickFromMap(map, ["tanggal", "timestamp", "waktu"], "")),
+        tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
+        nama: String(pickFromMap(map, ["nama", "nama_pengirim", "pengirim"], "Anonim")).trim() || "Anonim",
+        kontak_atau_unit: String(pickFromMap(map, ["kontak_atau_unit", "kontak_atau_uni", "kontak", "unit", "no_wa"], "-")).trim() || "-",
+        rating: String(pickFromMap(map, ["rating", "bintang"], "-")).trim() || "-",
+        isi: String(pickFromMap(map, ["isi", "pesan", "ulasan", "testimoni"], "")).trim(),
+        status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
       };
+    }
+
+    function normalizeServisRow(raw) {
+      const rowVals = Array.isArray(raw)
+        ? raw
+        : (Array.isArray(raw && raw._rowValues) ? raw._rowValues : null);
+
+      const map = buildCleanMap(raw);
+      if (rowVals && !Object.keys(map).length) {
+        return {
+          kode_servis: String(rowVals[0] || "").trim(),
+          tanggal_masuk: formatSheetDate(rowVals[1]),
+          nama_pelanggan: String(rowVals[2] || "").trim(),
+          no_wa: String(rowVals[3] || "").trim(),
+          tipe_laptop: String(rowVals[4] || "").trim(),
+          kelengkapan: String(rowVals[5] || "-").trim(),
+          keluhan: String(rowVals[6] || "").trim(),
+          tindakan: String(rowVals[7] || "-").trim(),
+          estimasi_biaya: Number(rowVals[8]) || 0,
+          biaya_final: Number(rowVals[9]) || 0,
+          status: String(rowVals[10] || "Antre").trim() || "Antre",
+          tanggal_selesai: formatSheetDate(rowVals[11]),
+          teknisi: String(rowVals[12] || "-").trim(),
+          garansi: String(rowVals[13] || "-").trim()
+        };
+      }
+
+      return {
+        kode_servis: String(pickFromMap(map, ["kode_servis", "kode"], rowVals ? rowVals[0] : "")).trim(),
+        tanggal_masuk: formatSheetDate(pickFromMap(map, ["tanggal_masuk", "tanggal"], rowVals ? rowVals[1] : "")),
+        nama_pelanggan: String(pickFromMap(map, ["nama_pelanggan", "nama"], rowVals ? rowVals[2] : "")).trim(),
+        no_wa: String(pickFromMap(map, ["no_wa", "wa", "kontak"], rowVals ? rowVals[3] : "")).trim(),
+        tipe_laptop: String(pickFromMap(map, ["tipe_laptop", "tipe", "unit"], rowVals ? rowVals[4] : "")).trim(),
+        kelengkapan: String(pickFromMap(map, ["kelengkapan"], rowVals ? rowVals[5] : "-")).trim() || "-",
+        keluhan: String(pickFromMap(map, ["keluhan"], rowVals ? rowVals[6] : "")).trim(),
+        tindakan: String(pickFromMap(map, ["tindakan", "diagnosa"], rowVals ? rowVals[7] : "-")).trim() || "-",
+        estimasi_biaya: Number(pickFromMap(map, ["estimasi_biaya"], rowVals ? rowVals[8] : 0)) || 0,
+        biaya_final: Number(pickFromMap(map, ["biaya_final"], rowVals ? rowVals[9] : 0)) || 0,
+        status: String(pickFromMap(map, ["status"], rowVals ? rowVals[10] : "Antre")).trim() || "Antre",
+        tanggal_selesai: formatSheetDate(pickFromMap(map, ["tanggal_selesai"], rowVals ? rowVals[11] : "")),
+        teknisi: String(pickFromMap(map, ["teknisi"], rowVals ? rowVals[12] : "-")).trim() || "-",
+        garansi: String(pickFromMap(map, ["garansi"], rowVals ? rowVals[13] : "-")).trim() || "-"
+      };
+    }
+
+    function getServisByKode(kode) {
+      return servisData.find(item => String(item.kode_servis) === String(kode)) || null;
     }
 
     function setServerStatus(ok, label) {
@@ -988,7 +1039,7 @@
         const rawPesan = json.pesanTestimoni || json.PesanTestimoni || json.data || [];
 
         if (json.status === "success" || Array.isArray(rawServis) || Array.isArray(rawPesan)) {
-          servisData = Array.isArray(rawServis) ? rawServis : [];
+          servisData = Array.isArray(rawServis) ? rawServis.map(normalizeServisRow) : [];
           pesanTestimoniData = Array.isArray(rawPesan) ? rawPesan.map(normalizePesanRow) : [];
           setServerStatus(true, "Server Terhubung");
           updateStats();
@@ -1002,8 +1053,10 @@
         setServerStatus(false, "Gagal Terhubung");
         document.getElementById("servisBody").innerHTML =
           `<tr><td colspan="7" class="p-6 text-center text-rose-400">Gagal terhubung ke server. Periksa koneksi internet atau deploy Apps Script.</td></tr>`;
+        document.getElementById("servisCardsMobile").innerHTML =
+          `<div class="glass-card p-6 rounded-2xl text-center text-rose-400 text-sm">Gagal terhubung ke server.</div>`;
         document.getElementById("testimoniList").innerHTML =
-          `<div class="glass-card p-6 rounded-2xl text-center text-rose-400 text-sm col-span-2">Gagal memuat testimoni dari spreadsheet.</div>`;
+          `<div class="glass-card p-6 rounded-2xl text-center text-rose-400 text-sm sm:col-span-2">Gagal memuat testimoni dari spreadsheet.</div>`;
       }
     }
 
@@ -1027,18 +1080,20 @@
       const q = document.getElementById("searchServis").value.toLowerCase().trim();
       const st = document.getElementById("filterStatus").value;
       const tbody = document.getElementById("servisBody");
+      const mobileContainer = document.getElementById("servisCardsMobile");
 
       const filtered = servisData.filter(item => {
         const matchQ = !q ||
-          String(item.kode_servis || "").toLowerCase().includes(q) ||
-          String(item.nama_pelanggan || "").toLowerCase().includes(q) ||
-          String(item.tipe_laptop || "").toLowerCase().includes(q);
+          item.kode_servis.toLowerCase().includes(q) ||
+          item.nama_pelanggan.toLowerCase().includes(q) ||
+          item.tipe_laptop.toLowerCase().includes(q);
         const matchSt = !st || item.status === st;
         return matchQ && matchSt;
       });
 
       if (filtered.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-slate-400">Tidak ada data servis yang cocok.</td></tr>`;
+        mobileContainer.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-slate-400 text-sm">Tidak ada data servis yang cocok.</div>`;
         return;
       }
 
@@ -1050,16 +1105,28 @@
         "Diambil": "bg-slate-500/25 text-slate-200 border border-slate-400/30",
         "Batal": "bg-rose-500/20 text-rose-300 border border-rose-400/30"
       };
+      const statusOptions = ["Antre", "Dicek", "Proses", "Selesai", "Diambil", "Batal"];
 
+      // Render Desktop Table
       tbody.innerHTML = filtered.map(item => {
         const badge = badgeMap[item.status] || "bg-white/10 text-slate-200";
-        const biayaText = Number(item.biaya_final) > 0
+        const biayaText = item.biaya_final > 0
           ? `<div class="font-bold text-emerald-300">${formatRupiah(item.biaya_final)}</div>`
           : `<div class="text-xs text-slate-400">Est: ${formatRupiah(item.estimasi_biaya)}</div>`;
 
+        const statusCell = isAdmin ? `
+          <div class="space-y-1.5 min-w-[115px]">
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${escapeHtml(item.status)}</span>
+            <select onchange='quickUpdateStatus("${escapeAttr(item.kode_servis)}", this.value)'
+              class="glass-input block w-full rounded-lg px-2 py-1 text-xs">
+              ${statusOptions.map(opt => `<option value="${opt}" ${item.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+            </select>
+          </div>
+        ` : `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(item.status)}</span>`;
+
         const adminActions = isAdmin ? `
-          <button onclick='openServisModal(${JSON.stringify(item)})' class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">Edit</button>
-          <button onclick='sendWA(${JSON.stringify(item)})' class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">WA</button>
+          <button onclick='openServisModal(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">Edit</button>
+          <button onclick='sendWA(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-2.5 py-1 rounded-lg text-xs">WA</button>
           <button onclick='deleteServis("${escapeAttr(item.kode_servis)}")' class="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1 rounded-lg text-xs">Hapus</button>
         ` : "";
 
@@ -1081,20 +1148,91 @@
             <td class="p-3.5 align-top text-xs">
               <div class="text-slate-200">${escapeHtml(item.tindakan || "-")}</div>
               <div class="text-[11px] text-slate-400 mt-0.5">Teknisi: ${escapeHtml(item.teknisi || "-")}</div>
+              ${item.tanggal_selesai ? `<div class="text-[10px] text-emerald-300 mt-0.5">Selesai: ${escapeHtml(item.tanggal_selesai)}</div>` : ""}
             </td>
             <td class="p-3.5 align-top">${biayaText}</td>
-            <td class="p-3.5 align-top">
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${badge}">${escapeHtml(item.status)}</span>
-            </td>
+            <td class="p-3.5 align-top">${statusCell}</td>
             <td class="p-3.5 align-top text-center">
               <div class="flex flex-wrap justify-center gap-1.5">
-                <button onclick='openNotaModal(${JSON.stringify(item)})' class="bg-white/15 hover:bg-white/25 text-white border border-white/15 px-2.5 py-1 rounded-lg text-xs font-medium">🖨️ Nota</button>
+                <button onclick='openNotaModal(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="bg-white/15 hover:bg-white/25 text-white border border-white/15 px-2.5 py-1 rounded-lg text-xs font-medium">🖨️ Nota</button>
                 ${adminActions}
               </div>
             </td>
           </tr>
         `;
       }).join("");
+
+      // Render Mobile Cards
+      mobileContainer.innerHTML = filtered.map(item => {
+        const badge = badgeMap[item.status] || "bg-white/10 text-slate-200";
+        const biayaText = item.biaya_final > 0
+          ? `<span class="font-bold text-emerald-300">${formatRupiah(item.biaya_final)}</span>`
+          : `<span class="text-slate-400">Est: ${formatRupiah(item.estimasi_biaya)}</span>`;
+
+        const quickStatusMobile = isAdmin ? `
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-400">Ubah Status:</span>
+            <select onchange='quickUpdateStatus("${escapeAttr(item.kode_servis)}", this.value)'
+              class="glass-input rounded-lg px-2.5 py-1.5 text-xs">
+              ${statusOptions.map(opt => `<option value="${opt}" ${item.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+            </select>
+          </div>
+        ` : "";
+
+        const adminActionsMobile = isAdmin ? `
+          <button onclick='openServisModal(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold py-2 rounded-xl text-xs">Edit</button>
+          <button onclick='sendWA(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold py-2 rounded-xl text-xs">WA</button>
+          <button onclick='deleteServis("${escapeAttr(item.kode_servis)}")' class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-2 rounded-xl text-xs">Hapus</button>
+        ` : "";
+
+        return `
+          <div class="glass-card p-4 rounded-2xl space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sky-300">${escapeHtml(item.kode_servis)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(item.tanggal_masuk)}</div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${escapeHtml(item.status)}</span>
+            </div>
+            <div>
+              <div class="font-semibold text-sm text-white">${escapeHtml(item.nama_pelanggan)}</div>
+              <div class="text-slate-400">${isAdmin ? escapeHtml(item.no_wa) : maskPhone(item.no_wa)}</div>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5 space-y-1">
+              <div class="font-semibold text-slate-100">${escapeHtml(item.tipe_laptop)}</div>
+              <div class="text-slate-300">Keluhan: ${escapeHtml(item.keluhan)}</div>
+              <div class="text-slate-400">Tindakan: ${escapeHtml(item.tindakan || "-")}</div>
+              <div class="flex justify-between items-center pt-1 border-t border-white/10">
+                <span class="text-slate-400">Teknisi: ${escapeHtml(item.teknisi || "-")}</span>
+                ${biayaText}
+              </div>
+            </div>
+            ${quickStatusMobile}
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button onclick='openNotaModal(getServisByKode("${escapeAttr(item.kode_servis)}"))' class="flex-1 bg-white/15 hover:bg-white/25 text-white border border-white/15 py-2 rounded-xl text-xs font-medium">🖨️ Nota</button>
+              ${adminActionsMobile}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function quickUpdateStatus(kodeServis, newStatus) {
+      if (!isAdmin) return alert("Silakan masuk sebagai Admin terlebih dahulu.");
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "updateStatusServis", kode_servis: kodeServis, status: newStatus })
+        });
+        const json = await res.json();
+        if (json.status === "success") {
+          await refreshAll();
+        } else {
+          alert("Gagal update status: " + (json.message || "Unknown error"));
+        }
+      } catch (err) {
+        alert("Gagal terhubung ke server saat update status.");
+      }
     }
 
     function openServisModal(item = null) {
@@ -1160,6 +1298,7 @@
     }
 
     function sendWA(item) {
+      if (!item) return;
       let phone = String(item.no_wa || "").replace(/[^0-9]/g, "");
       if (phone.startsWith("0")) phone = "62" + phone.slice(1);
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
@@ -1217,7 +1356,7 @@
       const testiContainer = document.getElementById("testimoniList");
 
       if (testimoni.length === 0) {
-        testiContainer.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-slate-400 text-sm col-span-2">Belum ada testimoni.</div>`;
+        testiContainer.innerHTML = `<div class="glass-card p-6 rounded-2xl text-center text-slate-400 text-sm sm:col-span-2">Belum ada testimoni.</div>`;
       } else {
         testiContainer.innerHTML = testimoni.map(t => {
           const ratingNum = Number(t.rating);
@@ -1258,15 +1397,19 @@
       const pesan = pesanTestimoniData.filter(d => d.tipe === "Pesan");
       const notice = document.getElementById("pesanAdminNotice");
       const pesanList = document.getElementById("pesanList");
+      const pesanCount = document.getElementById("pesanCount");
 
       if (!isAdmin) {
         notice.classList.remove("hidden");
         pesanList.classList.add("hidden");
+        pesanCount.classList.add("hidden");
         return;
       }
 
       notice.classList.add("hidden");
       pesanList.classList.remove("hidden");
+      pesanCount.classList.remove("hidden");
+      pesanCount.innerText = `${pesan.length} pesan`;
 
       if (pesan.length === 0) {
         pesanList.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Belum ada pesan masuk.</p>`;
@@ -1308,6 +1451,7 @@
     }
 
     function openNotaModal(item) {
+      if (!item) return;
       activeNotaItem = item;
       setNotaMode("standard");
       document.getElementById("notaModal").classList.remove("hidden");
@@ -1324,12 +1468,23 @@
       if (activeNotaItem) {
         document.getElementById("notaPreviewBox").innerHTML = buildNotaHTML(activeNotaItem, mode);
       }
+      const stdBtn = document.getElementById("modeStdBtn");
+      const thmBtn = document.getElementById("modeThmBtn");
+      if (stdBtn && thmBtn) {
+        if (mode === "standard") {
+          stdBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold";
+          thmBtn.className = "px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold";
+        } else {
+          thmBtn.className = "px-3 py-1.5 rounded-lg bg-sky-500 text-slate-950 font-bold";
+          stdBtn.className = "px-3 py-1.5 rounded-lg bg-white/10 text-slate-200 font-semibold";
+        }
+      }
     }
 
     function buildNotaHTML(item, mode) {
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
       if (mode === "thermal") {
-        return `<div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;"><b>${escapeHtml(NAMA_TOKO)}</b><br>Kode: ${escapeHtml(item.kode_servis)}<br>Nama: ${escapeHtml(item.nama_pelanggan)}<br>Biaya: ${biaya}</div>`;
+        return `<div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;"><b>${escapeHtml(NAMA_TOKO)}</b><br>Kode: ${escapeHtml(item.kode_servis)}<br>Nama: ${escapeHtml(item.nama_pelanggan)}<br>Unit: ${escapeHtml(item.tipe_laptop)}<br>Status: ${escapeHtml(item.status)}<br>Biaya: ${biaya}</div>`;
       }
       return `<div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;"><b>${escapeHtml(NAMA_TOKO)}</b> — Kode: <b>${escapeHtml(item.kode_servis)}</b><br>Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>Unit: ${escapeHtml(item.tipe_laptop)}<br>Status: <b>${escapeHtml(item.status)}</b><br>Biaya: <b>${biaya}</b></div>`;
     }
