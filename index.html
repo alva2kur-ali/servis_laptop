@@ -872,7 +872,7 @@
       }
     }
 
-    // ================= NORMALISASI DATA SPREADSHEET =================
+     // ================= NORMALISASI DATA SPREADSHEET =================
     function pickField(obj, keys, fallback = "") {
       if (!obj || typeof obj !== "object") return fallback;
       const objKeys = Object.keys(obj);
@@ -926,7 +926,6 @@
         status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
       };
     }
-
     function setServerStatus(ok, label) {
       const dot = document.getElementById("serverDot");
       const text = document.getElementById("serverStatusText");
