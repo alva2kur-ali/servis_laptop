@@ -1483,10 +1483,35 @@
 
     function buildNotaHTML(item, mode) {
       const biaya = Number(item.biaya_final) > 0 ? formatRupiah(item.biaya_final) : `${formatRupiah(item.estimasi_biaya)} (Estimasi)`;
+      const keluhan = escapeHtml(item.keluhan || "-");
+      const tindakan = escapeHtml(item.tindakan || "-");
+
       if (mode === "thermal") {
-        return `<div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;"><b>${escapeHtml(NAMA_TOKO)}</b><br>Kode: ${escapeHtml(item.kode_servis)}<br>Nama: ${escapeHtml(item.nama_pelanggan)}<br>Unit: ${escapeHtml(item.tipe_laptop)}<br>Status: ${escapeHtml(item.status)}<br>Biaya: ${biaya}</div>`;
+        return `
+          <div style="width:58mm;margin:0 auto;font-family:monospace;font-size:11px;color:#000;line-height:1.45;">
+            <b>${escapeHtml(NAMA_TOKO)}</b><br>
+            Kode: ${escapeHtml(item.kode_servis)}<br>
+            Nama: ${escapeHtml(item.nama_pelanggan)}<br>
+            Unit: ${escapeHtml(item.tipe_laptop)}<br>
+            Keluhan: ${keluhan}<br>
+            Tindakan: ${tindakan}<br>
+            Status: ${escapeHtml(item.status)}<br>
+            Biaya: ${biaya}
+          </div>
+        `;
       }
-      return `<div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;"><b>${escapeHtml(NAMA_TOKO)}</b> — Kode: <b>${escapeHtml(item.kode_servis)}</b><br>Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>Unit: ${escapeHtml(item.tipe_laptop)}<br>Status: <b>${escapeHtml(item.status)}</b><br>Biaya: <b>${biaya}</b></div>`;
+
+      return `
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#111;border:1px solid #333;padding:16px;line-height:1.5;">
+          <b>${escapeHtml(NAMA_TOKO)}</b> — Kode: <b>${escapeHtml(item.kode_servis)}</b><br>
+          Pelanggan: ${escapeHtml(item.nama_pelanggan)}<br>
+          Unit: ${escapeHtml(item.tipe_laptop)}<br>
+          Keluhan: ${keluhan}<br>
+          Tindakan: ${tindakan}<br>
+          Status: <b>${escapeHtml(item.status)}</b><br>
+          Biaya: <b>${biaya}</b>
+        </div>
+      `;
     }
 
     function triggerPrint() {
