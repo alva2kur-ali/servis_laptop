@@ -1012,7 +1012,6 @@
         estimasi_biaya: Number(pickFromMap(map, ["estimasi_biaya"], rowVals ? rowVals[8] : 0)) || 0,
         biaya_final: Number(pickFromMap(map, ["biaya_final"], rowVals ? rowVals[9] : 0)) || 0,
         status: String(pickFromMap(map, ["status"], rowVals ? rowVals[10] : "Antre")).trim() || "Antre",
-        tanggal_selesai: formatSheetDate(pickFromMap(map, ["tanggal_selesai"], rowVals ? rowVals[11] : "")),
         teknisi: String(pickFromMap(map, ["teknisi"], rowVals ? rowVals[12] : "-")).trim() || "-",
         garansi: String(pickFromMap(map, ["garansi"], rowVals ? rowVals[13] : "-")).trim() || "-"
       };
