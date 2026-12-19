@@ -874,42 +874,56 @@
 
     // ================= NORMALISASI DATA SPREADSHEET =================
     function pickField(obj, keys, fallback = "") {
+      if (!obj || typeof obj !== "object") return fallback;
+      const objKeys = Object.keys(obj);
       for (const k of keys) {
-        if (obj && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-          return obj[k];
+        const target = k.toLowerCase().trim();
+        // Cocokkan langsung atau tanpa peduli huruf besar/kecil & spasi
+        const foundKey = objKeys.find(ok => ok.toLowerCase().trim() === target);
+        if (foundKey && obj[foundKey] !== undefined && obj[foundKey] !== null && String(obj[foundKey]).trim() !== "") {
+          return obj[foundKey];
         }
       }
       return fallback;
     }
 
     function normalizePesanRow(raw) {
-      const tipeRaw = String(pickField(raw, [
-        "tipe",
-        "tipe (pesan/testimoni)",
-        "tipe_pesan_testimoni",
-        "jenis"
-      ], "")).trim();
+      // 1. Jika Apps Script mengirim berupa ARRAY per baris (urutan kolom A - H)
+      if (Array.isArray(raw)) {
+        const tipeRaw = String(raw[2] || "").trim().toLowerCase();
+        const statusRaw = String(raw[7] || "Tampil").trim();
+        return {
+          id_pesan: String(raw[0] || "").trim(),
+          tanggal: String(raw[1] || "").trim(),
+          tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
+          nama: String(raw[3] || "Anonim").trim(),
+          kontak_atau_unit: String(raw[4] || "-").trim(),
+          rating: String(raw[5] || "-").trim(),
+          isi: String(raw[6] || "").trim(),
+          status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
+        };
+      }
 
-      const tipeLower = tipeRaw.toLowerCase();
-      const tipe = tipeLower.includes("testi") ? "Testimoni" : "Pesan";
+      // 2. Jika Apps Script mengirim berupa OBJECT (tidak peduli huruf besar/kecil)
+      const objKeys = Object.keys(raw || {});
+      const tipeKey = objKeys.find(k => k.toLowerCase().includes("tipe") || k.toLowerCase().includes("jenis"));
+      const tipeRaw = String(tipeKey ? raw[tipeKey] : pickField(raw, ["tipe"], "")).trim().toLowerCase();
 
-      const statusRaw = String(pickField(raw, [
-        "status_tampil",
-        "status",
-        "tampil"
-      ], "Tampil")).trim();
+      const statusKey = objKeys.find(k => k.toLowerCase().includes("status"));
+      const statusRaw = String(statusKey ? raw[statusKey] : pickField(raw, ["status_tampil", "status"], "Tampil")).trim();
 
-      const status_tampil = statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil");
+      const kontakKey = objKeys.find(k => k.toLowerCase().includes("kontak") || k.toLowerCase().includes("unit") || k.toLowerCase().includes("wa"));
+      const kontakVal = kontakKey ? raw[kontakKey] : pickField(raw, ["kontak_atau_unit", "kontak", "unit"], "-");
 
       return {
         id_pesan: String(pickField(raw, ["id_pesan", "id"], "")).trim(),
         tanggal: String(pickField(raw, ["tanggal", "timestamp", "waktu"], "")).trim(),
-        tipe,
+        tipe: tipeRaw.includes("testi") ? "Testimoni" : "Pesan",
         nama: String(pickField(raw, ["nama", "nama_pengirim"], "Anonim")).trim(),
-        kontak_atau_unit: String(pickField(raw, ["kontak_atau_unit", "kontak", "unit", "no_wa"], "-")).trim(),
+        kontak_atau_unit: String(kontakVal || "-").trim(),
         rating: String(pickField(raw, ["rating", "bintang"], "-")).trim(),
         isi: String(pickField(raw, ["isi", "pesan", "ulasan"], "")).trim(),
-        status_tampil
+        status_tampil: statusRaw.toLowerCase() === "tampil" ? "Tampil" : (statusRaw || "Tampil")
       };
     }
 
