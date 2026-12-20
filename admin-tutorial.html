@@ -138,6 +138,7 @@
             <div class="flex items-center justify-between pt-1">
               <span class="text-[11px] text-slate-500">${escapeHtml(item.tanggal || "")}</span>
               <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>
+             <button type="button" onclick="editLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Edit</button>
             </div>
           </div>
         `;
@@ -148,6 +149,18 @@
       saveLocal(loadLocal().filter((x) => x.id !== id));
       renderList();
     };
+    function editLokal(id) {
+  const history = JSON.parse(localStorage.getItem("trinur_tutorial_history") || "[]");
+  const item = history.find(x => String(x.id) === String(id));
+  if (!item) return alert("Data tutorial tidak ditemukan di riwayat lokal.");
+
+  document.getElementById("judulInput").value = item.judul || "";
+  document.getElementById("kategoriSelect").value = item.kategori || "Troubleshooting";
+  document.getElementById("ikonInput").value = item.icon || "📘";
+  document.getElementById("ringkasanInput").value = item.ringkasan || "";
+  document.getElementById("langkahInput").value = Array.isArray(item.steps) ? item.steps.join("\n") : (item.steps || "");
+  document.getElementById("judulInput").focus();
+}
 
     function setLoggedIn(status) {
       if (status) {
