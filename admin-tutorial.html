@@ -137,8 +137,8 @@
             <ol class="list-decimal list-inside text-sm text-slate-200 space-y-1">${steps}</ol>
             <div class="flex items-center justify-between pt-1">
               <span class="text-[11px] text-slate-500">${escapeHtml(item.tanggal || "")}</span>
-              <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>
-             <button type="button" onclick="editLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Edit</button>
+              <button type="button" onclick="editLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Edit</button>
+              <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>             
             </div>
           </div>
         `;
