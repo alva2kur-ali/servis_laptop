@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Input Tutorial — Servis Laptop Trinur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #090b16; color: #f1f5f9; }
+    .glass-card { background: rgba(18, 24, 48, 0.85); border: 1px solid rgba(255,255,255,0.12); }
+    .glass-input { background: rgba(10, 14, 29, 0.9); border: 1px solid rgba(255,255,255,0.16); color: #fff; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 max-w-4xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+    <div>
+      <h1 class="text-xl font-bold text-amber-300">Admin Input Tutorial — Servis Laptop Trinur</h1>
+      <p class="text-xs text-slate-400">Halaman khusus admin • Terpisah dari index.html (ringan & tidak bikin lag)</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">← Kembali ke Dashboard</a>
+      <button id="btnLogout" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold">Keluar</button>
+    </div>
+  </div>
+
+  <!-- Box Login Admin -->
+  <div id="loginBox" class="glass-card p-6 rounded-2xl max-w-md mx-auto space-y-4">
+    <h2 class="text-base font-bold text-white">Verifikasi Mode Admin</h2>
+    <p class="text-xs text-slate-400">Masukkan PIN Admin untuk membuka form input tutorial.</p>
+    <form id="loginForm" class="space-y-3">
+      <input id="pinInput" type="password" required placeholder="Masukkan PIN Admin..." class="glass-input w-full rounded-xl px-3 py-2 text-sm" />
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">
+        Masuk Mode Admin
+      </button>
+      <p id="loginMsg" class="text-xs text-rose-400"></p>
+    </form>
+  </div>
+
+  <!-- Konten Khusus Admin (Tersembunyi sebelum login) -->
+  <div id="adminPanel" class="hidden grid grid-cols-1 lg:grid-cols-5 gap-6">
+    <!-- Form Input -->
+    <form id="tutorialForm" class="lg:col-span-2 glass-card p-5 rounded-2xl space-y-3 text-sm h-fit">
+      <h2 class="font-bold text-emerald-300 text-base">+ Tambah Tutorial Baru</h2>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Judul Tutorial *</label>
+        <input name="judul" required placeholder="Contoh: Cara Merawat Baterai Laptop" class="glass-input w-full rounded-xl px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Kategori</label>
+          <select name="kategori" class="glass-input w-full rounded-xl px-3 py-2">
+            <option value="Perawatan">Perawatan</option>
+            <option value="Troubleshooting">Troubleshooting</option>
+            <option value="Garansi & Nota">Garansi & Nota</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Ikon</label>
+          <input name="icon" value="📘" class="glass-input w-full rounded-xl px-3 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Ringkasan Singkat</label>
+        <input name="ringkasan" placeholder="Opsional" class="glass-input w-full rounded-xl px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Langkah-Langkah (1 baris = 1 langkah) *</label>
+        <textarea name="langkah" rows="5" required placeholder="Jangan biarkan baterai sampai 0%&#10;Gunakan charger asli" class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+      </div>
+      <button id="btnSimpan" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+        Simpan ke Sheet Tutorial
+      </button>
+      <p id="formStatus" class="text-xs text-slate-300"></p>
+    </form>
+
+    <!-- Daftar Tutorial Tersimpan (Lokal) -->
+    <div class="lg:col-span-3 space-y-3">
+      <h2 class="font-bold text-white text-base">Riwayat Tutorial yang Baru Diinput</h2>
+      <div id="tutorialList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // Sesuaikan dengan URL Web App deployment aktif Anda
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxL91azSAEHDYdp3sHwPKa9uB-v1U4i_zzP2cvAZZFAZmNRFYTOnYdKW41gAUxpX6E/exec";
+    const ADMIN_PIN = "445566";
+    const STORAGE_KEY = "trinur_tutorial_custom_v1";
+
+    const loginBox = document.getElementById("loginBox");
+    const adminPanel = document.getElementById("adminPanel");
+    const btnLogout = document.getElementById("btnLogout");
+    const loginForm = document.getElementById("loginForm");
+    const loginMsg = document.getElementById("loginMsg");
+    const tutorialForm = document.getElementById("tutorialForm");
+    const formStatus = document.getElementById("formStatus");
+    const tutorialList = document.getElementById("tutorialList");
+    const btnSimpan = document.getElementById("btnSimpan");
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function loadLocal() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveLocal(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function renderList() {
+      const items = loadLocal();
+      if (!items.length) {
+        tutorialList.innerHTML = '<div class="glass-card p-5 rounded-2xl text-sm text-slate-400">Belum ada tutorial yang diinput dari perangkat ini.</div>';
+        return;
+      }
+      tutorialList.innerHTML = items.map((item) => {
+        const steps = (item.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+        return `
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-bold text-sky-300">${escapeHtml(item.icon || "📘")} ${escapeHtml(item.judul)}</div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">${escapeHtml(item.kategori || "Panduan")}</span>
+            </div>
+            ${item.ringkasan ? `<p class="text-xs text-slate-400">${escapeHtml(item.ringkasan)}</p>` : ""}
+            <ol class="list-decimal list-inside text-sm text-slate-200 space-y-1">${steps}</ol>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500">${escapeHtml(item.tanggal || "")}</span>
+              <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.hapusLokal = function (id) {
+      saveLocal(loadLocal().filter((x) => x.id !== id));
+      renderList();
+    };
+
+    function setLoggedIn(status) {
+      if (status) {
+        sessionStorage.setItem("trinur_admin_tut", "1");
+        loginBox.classList.add("hidden");
+        adminPanel.classList.remove("hidden");
+        btnLogout.classList.remove("hidden");
+        renderList();
+      } else {
+        sessionStorage.removeItem("trinur_admin_tut");
+        loginBox.classList.remove("hidden");
+        adminPanel.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+      }
+    }
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const pin = document.getElementById("pinInput").value.trim();
+      if (pin === ADMIN_PIN) {
+        loginMsg.textContent = "";
+        setLoggedIn(true);
+      } else {
+        loginMsg.textContent = "PIN Admin salah.";
+      }
+    });
+
+    btnLogout.addEventListener("click", function () {
+      setLoggedIn(false);
+    });
+
+    tutorialForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const judul = tutorialForm.judul.value.trim();
+      const kategori = tutorialForm.kategori.value.trim();
+      const icon = tutorialForm.icon.value.trim() || "📘";
+      const ringkasan = tutorialForm.ringkasan.value.trim();
+      const steps = tutorialForm.langkah.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+
+      if (!judul || !steps.length) {
+        formStatus.textContent = "Judul dan minimal 1 langkah wajib diisi.";
+        return;
+      }
+
+      const entry = {
+        id: "TUT-" + Date.now(),
+        tanggal: new Date().toLocaleString("id-ID"),
+        judul, kategori, icon, ringkasan, steps
+      };
+
+      btnSimpan.disabled = true;
+      btnSimpan.textContent = "Menyimpan...";
+      formStatus.textContent = "Mengirim ke server...";
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "createTutorial", data: entry })
+        });
+        const json = await res.json();
+        if (json && json.status === "success") {
+          const list = loadLocal();
+          list.unshift(entry);
+          saveLocal(list);
+          tutorialForm.reset();
+          tutorialForm.icon.value = "📘";
+          formStatus.textContent = "Berhasil tersimpan ke Sheet Tutorial!";
+          renderList();
+        } else {
+          formStatus.textContent = "Gagal dari server: " + (json.message || "Unknown error");
+        }
+      } catch (err) {
+        formStatus.textContent = "Koneksi gagal: " + err.message;
+      } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.textContent = "Simpan ke Sheet Tutorial";
+      }
+    });
+
+    if (sessionStorage.getItem("trinur_admin_tut") === "1") {
+      setLoggedIn(true);
+    }
+  </script>
+</body>
+</html>
