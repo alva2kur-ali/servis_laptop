@@ -44,6 +44,7 @@
     <form id="tutorialForm" class="lg:col-span-2 glass-card p-5 rounded-2xl space-y-3 text-sm h-fit">
       <h2 id="formHeading" class="font-bold text-emerald-300 text-base">+ Tambah Tutorial Baru</h2>
       <input type="hidden" name="edit_id" value="" />
+      <input type="hidden" name="old_judul" value="" />
       <div>
         <label class="block text-xs text-slate-300 mb-1">Judul Tutorial *</label>
         <input name="judul" required placeholder="Contoh: Cara Merawat Baterai Laptop" class="glass-input w-full rounded-xl px-3 py-2" />
@@ -89,7 +90,7 @@
   </div>
 
   <script>
-    // Disamakan dengan SCRIPT_URL di index.html
+    // Disamakan dengan SCRIPT_URL aktif di Kode.gs
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhakWgQGg3fZhEZdIPWogVc7N5fgrsV1HnWw9hb47WJ9ApPKu1CItuWojQcGQAtY20/exec";
     const ADMIN_PIN = "445566";
     const STORAGE_KEY = "trinur_tutorial_custom_v1";
@@ -134,7 +135,10 @@
         return;
       }
       tutorialList.innerHTML = items.map((item) => {
-        const steps = (item.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+        const stepsArr = Array.isArray(item.steps)
+          ? item.steps
+          : String(item.steps || item.langkah || "").split(/\s*\|\s*|\r?\n/).map(s => s.trim()).filter(Boolean);
+        const steps = stepsArr.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
         return `
           <div class="glass-card p-5 rounded-2xl space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -160,23 +164,27 @@
       const item = items.find((x) => String(x.id) === String(id));
       if (!item) return alert("Data tutorial tidak ditemukan di riwayat lokal.");
 
-      
+      tutorialForm.edit_id.value = item.id || "";
+      tutorialForm.old_judul.value = item.judul || "";
       tutorialForm.judul.value = item.judul || "";
       tutorialForm.kategori.value = item.kategori || "Troubleshooting";
       tutorialForm.icon.value = item.icon || "📘";
       tutorialForm.ringkasan.value = item.ringkasan || "";
-      
+      tutorialForm.langkah.value = Array.isArray(item.steps)
+        ? item.steps.join("\n")
+        : String(item.steps || item.langkah || "");
 
       formHeading.textContent = "✏️ Edit Tutorial";
       btnSimpan.textContent = "Simpan Perubahan";
       btnBatalEdit.classList.remove("hidden");
-      formStatus.textContent = "Mode edit aktif (akan memperbarui riwayat lokal & mengirim ulang ke Sheet Tutorial).";
+      formStatus.textContent = "Mode edit aktif (memperbarui baris di Sheet Tutorial, bukan menambah baru).";
       tutorialForm.judul.focus();
     };
 
     window.batalEdit = function () {
       tutorialForm.reset();
       tutorialForm.edit_id.value = "";
+      tutorialForm.old_judul.value = "";
       tutorialForm.icon.value = "📘";
       formHeading.textContent = "+ Tambah Tutorial Baru";
       btnSimpan.textContent = "Simpan ke Sheet Tutorial";
@@ -184,10 +192,34 @@
       formStatus.textContent = "";
     };
 
-    window.hapusLokal = function (id) {
-      if (!confirm("Hapus tutorial ini dari riwayat lokal?")) return;
-      saveLocal(loadLocal().filter((x) => String(x.id) !== String(id)));
+    window.hapusLokal = async function (id) {
+      const items = loadLocal();
+      const item = items.find((x) => String(x.id) === String(id));
+      if (!item) return;
+      if (!confirm(`Hapus tutorial "${item.judul}" dari riwayat dan Sheet Tutorial?`)) return;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "deleteTutorial",
+            data: { judul: item.judul, JudulTutorial: item.judul }
+          })
+        });
+        const json = await res.json();
+        if (json && json.status !== "success") {
+          alert("Gagal hapus di Sheet: " + (json.message || "Unknown error"));
+          return;
+        }
+      } catch (err) {
+        alert("Koneksi gagal saat hapus di Sheet: " + err.message);
+        return;
+      }
+
+      saveLocal(items.filter((x) => String(x.id) !== String(id)));
       renderList();
+      formStatus.textContent = "Tutorial berhasil dihapus dari riwayat & Sheet Tutorial.";
     };
 
     function setLoggedIn(status) {
@@ -223,6 +255,7 @@
     tutorialForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       const editId = tutorialForm.edit_id.value.trim();
+      const oldJudul = tutorialForm.old_judul.value.trim();
       const judul = tutorialForm.judul.value.trim();
       const kategori = tutorialForm.kategori.value.trim();
       const icon = tutorialForm.icon.value.trim() || "📘";
@@ -234,21 +267,33 @@
         return;
       }
 
+      // Sesuai 5 kolom sheet Tutorial di Kode.gs:
+      // [JudulTutorial, kategori, ikon, ringkasa_singkat, Langkah-langkah]
       const entry = {
         id: editId || ("TUT-" + Date.now()),
         tanggal: new Date().toLocaleString("id-ID"),
-        judul, kategori, icon, ringkasan, steps
+        judul,
+        kategori,
+        icon,
+        ringkasan,
+        steps,
+        JudulTutorial: judul,
+        ikon: icon,
+        ringkasa_singkat: ringkasan,
+        old_judul: oldJudul
       };
+
+      const actionName = editId ? "updateTutorial" : "createTutorial";
 
       btnSimpan.disabled = true;
       btnSimpan.textContent = "Menyimpan...";
-      formStatus.textContent = "Mengirim ke server...";
+      formStatus.textContent = editId ? "Memperbarui di Sheet Tutorial..." : "Mengirim ke server...";
 
       try {
         const res = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "createTutorial", data: entry })
+          body: JSON.stringify({ action: actionName, data: entry })
         });
         const json = await res.json();
         if (json && json.status === "success") {
@@ -260,7 +305,9 @@
           }
           saveLocal(list);
           batalEdit();
-          formStatus.textContent = "Berhasil tersimpan ke Sheet Tutorial!";
+          formStatus.textContent = editId
+            ? "Berhasil diperbarui di Sheet Tutorial!"
+            : "Berhasil tersimpan ke Sheet Tutorial!";
           renderList();
         } else {
           formStatus.textContent = "Gagal dari server: " + (json.message || "Unknown error");
