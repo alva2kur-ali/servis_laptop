@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Input Tutorial — Servis Laptop Trinur</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #090b16; color: #f1f5f9; }
+    .glass-card { background: rgba(18, 24, 48, 0.75); border: 1px solid rgba(255,255,255,0.12); }
+    .glass-input { background: rgba(10, 14, 29, 0.8); border: 1px solid rgba(255,255,255,0.16); color: #fff; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+    <div>
+      <h1 class="text-xl font-bold text-sky-300">Input Tutorial Baru — Servis Laptop Trinur</h1>
+      <p class="text-xs text-slate-400">Halaman terpisah dari index.html • Desa Laksanamekar, Padalarang</p>
+    </div>
+    <a href="index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm">← Kembali ke Dashboard</a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <form id="tutorialInputForm" class="glass-card p-5 rounded-2xl space-y-3 text-sm h-fit">
+      <h2 class="font-bold text-white text-base">Tambah Panduan</h2>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Judul Tutorial *</label>
+        <input name="judul" required placeholder="Contoh: Cara Backup Data Sebelum Install Ulang" class="glass-input w-full rounded-xl px-3 py-2" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Kategori</label>
+          <select name="kategori" class="glass-input w-full rounded-xl px-3 py-2">
+            <option value="Perawatan">Perawatan</option>
+            <option value="Troubleshooting">Troubleshooting</option>
+            <option value="Garansi & Nota">Garansi & Nota</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">Ikon</label>
+          <input name="icon" value="📘" class="glass-input w-full rounded-xl px-3 py-2" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Ringkasan Singkat</label>
+        <input name="ringkasan" placeholder="Opsional" class="glass-input w-full rounded-xl px-3 py-2" />
+      </div>
+      <div>
+        <label class="block text-xs text-slate-300 mb-1">Langkah-Langkah (1 baris = 1 langkah) *</label>
+        <textarea name="langkah" rows="5" required placeholder="1. Cek kabel charger&#10;2. Backup file penting" class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+        Simpan Tutorial
+      </button>
+      <p id="tutorialInputStatus" class="text-xs text-slate-400"></p>
+    </form>
+
+    <div class="lg:col-span-2 space-y-3">
+      <h2 class="font-bold text-white text-base">Daftar Tutorial Tersimpan</h2>
+      <div id="tutorialCustomList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <script src="tutorial-input.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      window.TrinurTutorialInput.mount();
+    });
+  </script>
+</body>
+</html>
