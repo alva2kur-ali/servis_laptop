@@ -36,11 +36,22 @@
       .filter(Boolean);
   }
 
-  function renderTutorialCards(container, items, isAdminView, onDelete) {
+  function isAdminActive() {
+    if (typeof window.isAdminMode === "boolean") return window.isAdminMode;
+    if (typeof window.adminLoggedIn === "boolean") return window.adminLoggedIn;
+    if (typeof isAdmin === "boolean") return isAdmin;
+
+    const badge = document.body ? document.body.innerText : "";
+    if (/MODE ADMIN AKTIF/i.test(badge)) return true;
+
+    const adminBtn = document.querySelector("[data-admin-active='true'], .admin-active");
+    return Boolean(adminBtn);
+  }
+
+  function renderTutorialCards(container, items, adminOk, onDelete) {
     if (!container) return;
     if (!items.length) {
-      container.innerHTML =
-        '<div class="glass-card p-5 rounded-2xl text-sm text-slate-400">Belum ada tutorial tambahan. Gunakan form di samping untuk menambahkan panduan baru.</div>';
+      container.innerHTML = "";
       return;
     }
 
@@ -49,7 +60,7 @@
         const stepsHtml = (item.steps || [])
           .map((st) => `<li>${escapeHtml(st)}</li>`)
           .join("");
-        const delBtn = isAdminView
+        const delBtn = adminOk
           ? `<button type="button" data-del-id="${escapeHtml(item.id)}" class="mt-3 text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>`
           : "";
         return `
@@ -69,7 +80,7 @@
       })
       .join("");
 
-    if (isAdminView && typeof onDelete === "function") {
+    if (adminOk && typeof onDelete === "function") {
       container.querySelectorAll("[data-del-id]").forEach((btn) => {
         btn.addEventListener("click", () => onDelete(btn.getAttribute("data-del-id")));
       });
@@ -94,84 +105,115 @@
     }
   }
 
-  function mountTutorialInput(options) {
-    const opts = Object.assign(
-      {
-        formId: "tutorialInputForm",
-        listId: "tutorialCustomList",
-        statusId: "tutorialInputStatus",
-        requireAdminCheck: null
-      },
-      options || {}
-    );
+  function findTutorialSection() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, div"));
+    const match = headings.find((el) => /Tutorial\s*&\s*Panduan/i.test(el.textContent || ""));
+    if (!match) return null;
+    return match.closest("section") || match.parentElement;
+  }
 
-    const form = document.getElementById(opts.formId);
-    const listEl = document.getElementById(opts.listId);
-    const statusEl = document.getElementById(opts.statusId);
-    if (!form || !listEl) return;
+  function mountAdminOnlyInIndex() {
+    const section = findTutorialSection();
+    if (!section) return;
 
-    function refreshList() {
-      const items = loadLocalTutorials();
-      const adminOk =
-        typeof opts.requireAdminCheck === "function"
-          ? Boolean(opts.requireAdminCheck())
-          : true;
+    let host = document.getElementById("trinurAdminTutorialHost");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "trinurAdminTutorialHost";
+      host.className = "mt-5 space-y-4";
+      host.innerHTML = `
+        <div id="tutorialAdminBox" class="hidden glass-card p-5 rounded-2xl border border-amber-400/30 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-amber-300 text-sm">Input Tutorial Baru (Khusus Admin)</h3>
+            <span class="text-[11px] text-slate-400">Sheet: Tutorial</span>
+          </div>
+          <form id="tutorialInputForm" class="space-y-3 text-sm">
+            <input name="judul" required placeholder="Judul tutorial..." class="glass-input w-full rounded-xl px-3 py-2" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select name="kategori" class="glass-input w-full rounded-xl px-3 py-2">
+                <option value="Perawatan">Perawatan</option>
+                <option value="Troubleshooting">Troubleshooting</option>
+                <option value="Garansi & Nota">Garansi & Nota</option>
+              </select>
+              <input name="icon" value="📘" class="glass-input w-full rounded-xl px-3 py-2" />
+            </div>
+            <input name="ringkasan" placeholder="Ringkasan singkat (opsional)" class="glass-input w-full rounded-xl px-3 py-2" />
+            <textarea name="langkah" rows="4" required placeholder="1 baris = 1 langkah..." class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+              Simpan Tutorial
+            </button>
+            <p id="tutorialInputStatus" class="text-xs text-slate-400"></p>
+          </form>
+        </div>
+        <div id="tutorialCustomList" class="space-y-3"></div>
+      `;
+      section.appendChild(host);
+    }
 
-      renderTutorialCards(listEl, items, adminOk, (id) => {
+    const adminBox = document.getElementById("tutorialAdminBox");
+    const form = document.getElementById("tutorialInputForm");
+    const listEl = document.getElementById("tutorialCustomList");
+    const statusEl = document.getElementById("tutorialInputStatus");
+
+    function refreshView() {
+      const adminOk = isAdminActive();
+      if (adminBox) adminBox.classList.toggle("hidden", !adminOk);
+      renderTutorialCards(listEl, loadLocalTutorials(), adminOk, (id) => {
         const next = loadLocalTutorials().filter((x) => x.id !== id);
         saveLocalTutorials(next);
-        refreshList();
+        refreshView();
       });
     }
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (typeof opts.requireAdminCheck === "function" && !opts.requireAdminCheck()) {
-        alert("Silakan aktifkan Mode Admin terlebih dahulu.");
-        return;
-      }
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = "true";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isAdminActive()) return;
 
-      const judul = (form.querySelector('[name="judul"]')?.value || "").trim();
-      const kategori = (form.querySelector('[name="kategori"]')?.value || "Panduan").trim();
-      const icon = (form.querySelector('[name="icon"]')?.value || "📘").trim();
-      const ringkasan = (form.querySelector('[name="ringkasan"]')?.value || "").trim();
-      const steps = parseSteps(form.querySelector('[name="langkah"]')?.value || "");
+        const judul = (form.querySelector('[name="judul"]')?.value || "").trim();
+        const kategori = (form.querySelector('[name="kategori"]')?.value || "Panduan").trim();
+        const icon = (form.querySelector('[name="icon"]')?.value || "📘").trim();
+        const ringkasan = (form.querySelector('[name="ringkasan"]')?.value || "").trim();
+        const steps = parseSteps(form.querySelector('[name="langkah"]')?.value || "");
+        if (!judul || !steps.length) return;
 
-      if (!judul || !steps.length) {
-        alert("Judul dan minimal 1 baris langkah tutorial wajib diisi.");
-        return;
-      }
+        const entry = {
+          id: "TUT-" + Date.now(),
+          tanggal: new Date().toLocaleString("id-ID"),
+          judul,
+          kategori,
+          icon,
+          ringkasan,
+          steps
+        };
 
-      const entry = {
-        id: "TUT-" + Date.now(),
-        tanggal: new Date().toLocaleString("id-ID"),
-        judul,
-        kategori,
-        icon,
-        ringkasan,
-        steps
-      };
+        const current = loadLocalTutorials();
+        current.unshift(entry);
+        saveLocalTutorials(current);
 
-      const current = loadLocalTutorials();
-      current.unshift(entry);
-      saveLocalTutorials(current);
+        const synced = await syncTutorialToCloud(entry);
+        form.reset();
+        if (statusEl) {
+          statusEl.textContent = synced
+            ? "Tersimpan ke browser & sheet Tutorial."
+            : "Tersimpan di browser (lokal).";
+        }
+        refreshView();
+      });
+    }
 
-      const synced = await syncTutorialToCloud(entry);
-      form.reset();
-      if (statusEl) {
-        statusEl.textContent = synced
-          ? "Tersimpan ke browser & cloud."
-          : "Tersimpan di browser (lokal). Tambahkan handler createTutorial di Kode.gs untuk sinkron sheet.";
-      }
-      refreshList();
-    });
-
-    refreshList();
-    return { refresh: refreshList, pin: DEFAULT_ADMIN_PIN };
+    refreshView();
+    setInterval(refreshView, 1200);
   }
 
+  document.addEventListener("DOMContentLoaded", function () {
+    mountAdminOnlyInIndex();
+  });
+
   window.TrinurTutorialInput = {
-    mount: mountTutorialInput,
-    getAll: loadLocalTutorials
+    refresh: mountAdminOnlyInIndex,
+    getAll: loadLocalTutorials,
+    pin: DEFAULT_ADMIN_PIN
   };
 })();
