@@ -42,7 +42,8 @@
   <div id="adminPanel" class="hidden grid grid-cols-1 lg:grid-cols-5 gap-6">
     <!-- Form Input -->
     <form id="tutorialForm" class="lg:col-span-2 glass-card p-5 rounded-2xl space-y-3 text-sm h-fit">
-      <h2 class="font-bold text-emerald-300 text-base">+ Tambah Tutorial Baru</h2>
+      <h2 id="formHeading" class="font-bold text-emerald-300 text-base">+ Tambah Tutorial Baru</h2>
+      <input type="hidden" name="edit_id" value="" />
       <div>
         <label class="block text-xs text-slate-300 mb-1">Judul Tutorial *</label>
         <input name="judul" required placeholder="Contoh: Cara Merawat Baterai Laptop" class="glass-input w-full rounded-xl px-3 py-2" />
@@ -69,9 +70,14 @@
         <label class="block text-xs text-slate-300 mb-1">Langkah-Langkah (1 baris = 1 langkah) *</label>
         <textarea name="langkah" rows="5" required placeholder="Jangan biarkan baterai sampai 0%&#10;Gunakan charger asli" class="glass-input w-full rounded-xl px-3 py-2"></textarea>
       </div>
-      <button id="btnSimpan" type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
-        Simpan ke Sheet Tutorial
-      </button>
+      <div class="flex gap-2">
+        <button id="btnSimpan" type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">
+          Simpan ke Sheet Tutorial
+        </button>
+        <button id="btnBatalEdit" type="button" onclick="batalEdit()" class="hidden px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 font-semibold">
+          Batal
+        </button>
+      </div>
       <p id="formStatus" class="text-xs text-slate-300"></p>
     </form>
 
@@ -83,8 +89,8 @@
   </div>
 
   <script>
-    // Sesuaikan dengan URL Web App deployment aktif Anda
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz0x28sotjcGw-0M4xS48M1xlzjvlpBOD9qAr08Q9hnFMZERCOqNeyNBU8o07OUVqWj/exec";
+    // Disamakan dengan SCRIPT_URL di index.html
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwq-dw0RC5LEtGvV3V7yLdOmLUHw-5XMLqmfbYioA6z932FnAZuBwtFVfThb_YpDPAY/exec";
     const ADMIN_PIN = "445566";
     const STORAGE_KEY = "trinur_tutorial_custom_v1";
 
@@ -94,9 +100,11 @@
     const loginForm = document.getElementById("loginForm");
     const loginMsg = document.getElementById("loginMsg");
     const tutorialForm = document.getElementById("tutorialForm");
+    const formHeading = document.getElementById("formHeading");
     const formStatus = document.getElementById("formStatus");
     const tutorialList = document.getElementById("tutorialList");
     const btnSimpan = document.getElementById("btnSimpan");
+    const btnBatalEdit = document.getElementById("btnBatalEdit");
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -137,30 +145,50 @@
             <ol class="list-decimal list-inside text-sm text-slate-200 space-y-1">${steps}</ol>
             <div class="flex items-center justify-between pt-1">
               <span class="text-[11px] text-slate-500">${escapeHtml(item.tanggal || "")}</span>
-              <button type="button" onclick="editLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Edit</button>
-              <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>             
+              <div class="flex gap-2">
+                <button type="button" onclick="editLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">Edit</button>
+                <button type="button" onclick="hapusLokal('${escapeHtml(item.id)}')" class="text-xs px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">Hapus</button>
+              </div>
             </div>
           </div>
         `;
       }).join("");
     }
 
+    window.editLokal = function (id) {
+      const items = loadLocal();
+      const item = items.find((x) => String(x.id) === String(id));
+      if (!item) return alert("Data tutorial tidak ditemukan di riwayat lokal.");
+
+      tutorialForm.edit_id.value = item.id;
+      tutorialForm.judul.value = item.judul || "";
+      tutorialForm.kategori.value = item.kategori || "Troubleshooting";
+      tutorialForm.icon.value = item.icon || "📘";
+      tutorialForm.ringkasan.value = item.ringkasan || "";
+      tutorialForm.langkah.value = Array.isArray(item.steps) ? item.steps.join("\n") : (item.steps || "");
+
+      formHeading.textContent = "✏️ Edit Tutorial";
+      btnSimpan.textContent = "Simpan Perubahan";
+      btnBatalEdit.classList.remove("hidden");
+      formStatus.textContent = "Mode edit aktif (akan memperbarui riwayat lokal & mengirim ulang ke Sheet Tutorial).";
+      tutorialForm.judul.focus();
+    };
+
+    window.batalEdit = function () {
+      tutorialForm.reset();
+      tutorialForm.edit_id.value = "";
+      tutorialForm.icon.value = "📘";
+      formHeading.textContent = "+ Tambah Tutorial Baru";
+      btnSimpan.textContent = "Simpan ke Sheet Tutorial";
+      btnBatalEdit.classList.add("hidden");
+      formStatus.textContent = "";
+    };
+
     window.hapusLokal = function (id) {
-      saveLocal(loadLocal().filter((x) => x.id !== id));
+      if (!confirm("Hapus tutorial ini dari riwayat lokal?")) return;
+      saveLocal(loadLocal().filter((x) => String(x.id) !== String(id)));
       renderList();
     };
-    function editLokal(id) {
-  const history = JSON.parse(localStorage.getItem("trinur_tutorial_history") || "[]");
-  const item = history.find(x => String(x.id) === String(id));
-  if (!item) return alert("Data tutorial tidak ditemukan di riwayat lokal.");
-
-  document.getElementById("judulInput").value = item.judul || "";
-  document.getElementById("kategoriSelect").value = item.kategori || "Troubleshooting";
-  document.getElementById("ikonInput").value = item.icon || "📘";
-  document.getElementById("ringkasanInput").value = item.ringkasan || "";
-  document.getElementById("langkahInput").value = Array.isArray(item.steps) ? item.steps.join("\n") : (item.steps || "");
-  document.getElementById("judulInput").focus();
-}
 
     function setLoggedIn(status) {
       if (status) {
@@ -194,6 +222,7 @@
 
     tutorialForm.addEventListener("submit", async function (e) {
       e.preventDefault();
+      const editId = tutorialForm.edit_id.value.trim();
       const judul = tutorialForm.judul.value.trim();
       const kategori = tutorialForm.kategori.value.trim();
       const icon = tutorialForm.icon.value.trim() || "📘";
@@ -206,7 +235,7 @@
       }
 
       const entry = {
-        id: "TUT-" + Date.now(),
+        id: editId || ("TUT-" + Date.now()),
         tanggal: new Date().toLocaleString("id-ID"),
         judul, kategori, icon, ringkasan, steps
       };
@@ -223,11 +252,14 @@
         });
         const json = await res.json();
         if (json && json.status === "success") {
-          const list = loadLocal();
-          list.unshift(entry);
+          let list = loadLocal();
+          if (editId) {
+            list = list.map((x) => (String(x.id) === String(editId) ? entry : x));
+          } else {
+            list.unshift(entry);
+          }
           saveLocal(list);
-          tutorialForm.reset();
-          tutorialForm.icon.value = "📘";
+          batalEdit();
           formStatus.textContent = "Berhasil tersimpan ke Sheet Tutorial!";
           renderList();
         } else {
@@ -237,7 +269,7 @@
         formStatus.textContent = "Koneksi gagal: " + err.message;
       } finally {
         btnSimpan.disabled = false;
-        btnSimpan.textContent = "Simpan ke Sheet Tutorial";
+        btnSimpan.textContent = tutorialForm.edit_id.value ? "Simpan Perubahan" : "Simpan ke Sheet Tutorial";
       }
     });
 
