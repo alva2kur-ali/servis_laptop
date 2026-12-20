@@ -542,6 +542,9 @@
             <p class="text-sm text-slate-300">Pilih menu AI Teknisi, ketik atau rekam keluhan, lalu dengarkan jawaban suara atau kirim ke WA.</p>
           </div>
         </div>
+
+        <div id="tutorialSheetList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
         <div id="adminTutorialLinkWrap" class="hidden">
           <a href="admin-tutorial.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 transition">
             ✏️ Kelola Tutorial (Admin)
@@ -631,7 +634,7 @@
   <div id="printArea" class="hidden"></div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxi6r7_JJ0eyotMLnpETPhXIVsiKNzOGS1Qy6m1i6qoGxbx6ibTZk9Gx55-Wb9n_7la/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwq-dw0RC5LEtGvV3V7yLdOmLUHw-5XMLqmfbYioA6z932FnAZuBwtFVfThb_YpDPAY/exec";
     const SHEET_NAME_PESAN = "PesanTestimoni";
     const ADMIN_PIN = "445566";
     const NAMA_TOKO = "Servis Laptop Trinur";
@@ -642,6 +645,7 @@
     let isAdmin = false;
     let servisData = [];
     let pesanTestimoniData = [];
+    let tutorialData = [];
     let activeNotaItem = null;
     let activeNotaMode = "standard";
     let aiHistory = [];
@@ -701,6 +705,7 @@
         document.getElementById("pageSubheading").innerText = pageMeta[tab].sub;
       }
       if (tab === "ai" && aiHistory.length === 0) initAiWelcome();
+      if (tab === "tutorial") renderTutorial();
       const sb = document.getElementById("leftSidebar");
       if (!sb.classList.contains("-translate-x-full") && window.innerWidth < 1024) toggleMobileSidebar();
     }
@@ -933,6 +938,17 @@
         status_tampil: String(pickFromMap(m, ["status_tampil", "status_tampil_1", "status"], rv?.[7] ?? "Tampil")).trim() || "Tampil"
       };
     }
+    function normalizeTutorialRow(raw) {
+      const rv = Array.isArray(raw) ? raw : (Array.isArray(raw?._rowValues) ? raw._rowValues : null);
+      const m = buildCleanMap(raw);
+      return {
+        judul: String(pickFromMap(m, ["judultutorial", "judul_tutorial", "judul"], rv?.[0] ?? "")).trim(),
+        kategori: String(pickFromMap(m, ["kategori"], rv?.[1] ?? "Panduan")).trim() || "Panduan",
+        ikon: String(pickFromMap(m, ["ikon", "icon"], rv?.[2] ?? "📘")).trim() || "📘",
+        ringkasan: String(pickFromMap(m, ["ringkasa_singkat", "ringkasan_singkat", "ringkasan"], rv?.[3] ?? "")).trim(),
+        langkah: String(pickFromMap(m, ["langkah_langkah", "langkah"], rv?.[4] ?? "")).trim()
+      };
+    }
 
     async function refreshAll() {
       try {
@@ -940,8 +956,9 @@
         const json = await res.json();
         servisData = (json.servis || []).map(normalizeServisRow);
         pesanTestimoniData = (json.pesanTestimoni || []).map(normalizePesanRow);
+        tutorialData = (json.tutorial || []).map(normalizeTutorialRow).filter(t => t.judul || t.langkah);
         document.getElementById("serverStatusText").innerText = "Server Terhubung";
-        updateStats(); renderServis(); renderPesanTestimoni();
+        updateStats(); renderServis(); renderPesanTestimoni(); renderTutorial();
       } catch (_) {
         document.getElementById("serverStatusText").innerText = "Gagal Terhubung";
       }
@@ -1076,6 +1093,33 @@
       }
     }
 
+    function renderTutorial() {
+      const el = document.getElementById("tutorialSheetList");
+      if (!el) return;
+      if (!tutorialData.length) {
+        el.innerHTML = "";
+        return;
+      }
+      el.innerHTML = tutorialData.map(t => {
+        const steps = t.langkah
+          ? t.langkah.split(/\s*\|\s*|\r?\n/).map(s => s.trim()).filter(Boolean)
+          : [];
+        const stepsHtml = steps.length
+          ? `<ol class="list-decimal list-inside text-xs text-slate-300 space-y-1 mt-2">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>`
+          : "";
+        return `
+          <div class="glass-card p-5 rounded-2xl space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sky-300 font-bold text-base">${escapeHtml(t.ikon)} ${escapeHtml(t.judul)}</div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">${escapeHtml(t.kategori)}</span>
+            </div>
+            ${t.ringkasan ? `<p class="text-xs text-slate-400">${escapeHtml(t.ringkasan)}</p>` : ""}
+            ${stepsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
     function openNotaModal(item) {
       if (!item) return;
       activeNotaItem = item;
@@ -1104,7 +1148,7 @@
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function escapeAttr(s) { return String(s ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
   </script>
- <script src="admin-tutorial.html"></script>
+
   <script src="ai-speech.js"></script>
 </body>
 </html>
