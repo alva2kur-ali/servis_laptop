@@ -648,9 +648,7 @@
       pesan: { title: "Pesan & Pertanyaan", sub: "Kirim pesan langsung ke admin Servis Laptop Trinur." },
       testimoni: { title: "Testimoni Pelanggan", sub: "Penilaian dan ulasan pelanggan yang telah menggunakan jasa kami." },
       tutorial: { title: "Tutorial & Panduan", sub: "Cara cek status nota, tips perawatan laptop, dan ketentuan garansi." }
-      <a href="tutorial.html" class="inline-block mt-3 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
-  + Tambah Tutorial Baru
-</a>
+      <a href="admin-tutorial.html" class="text-xs text-amber-300 hover:underline">Kelola Tutorial (Admin)</a>
     };
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -1093,7 +1091,7 @@
     function maskPhone(p) { const s = String(p || ""); return s.length <= 5 ? s : s.slice(0, 4) + "****" + s.slice(-3); }
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function escapeAttr(s) { return String(s ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
-  </script>
+  </script>  
  
   <script src="ai-speech.js"></script>
 </body>
