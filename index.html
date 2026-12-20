@@ -542,6 +542,11 @@
             <p class="text-sm text-slate-300">Pilih menu AI Teknisi, ketik atau rekam keluhan, lalu dengarkan jawaban suara atau kirim ke WA.</p>
           </div>
         </div>
+        <div id="adminTutorialLinkWrap" class="hidden">
+          <a href="admin-tutorial.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400/15 border border-amber-400/40 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 transition">
+            ✏️ Kelola Tutorial (Admin)
+          </a>
+        </div>
       </section>
 
     </main>
@@ -648,7 +653,6 @@
       pesan: { title: "Pesan & Pertanyaan", sub: "Kirim pesan langsung ke admin Servis Laptop Trinur." },
       testimoni: { title: "Testimoni Pelanggan", sub: "Penilaian dan ulasan pelanggan yang telah menggunakan jasa kami." },
       tutorial: { title: "Tutorial & Panduan", sub: "Cara cek status nota, tips perawatan laptop, dan ketentuan garansi." }
-      <a href="admin-tutorial.html" class="text-xs text-amber-300 hover:underline">Kelola Tutorial (Admin)</a>
     };
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -767,6 +771,10 @@
     }
 
     function speakAiText(text) {
+      if (typeof window.bicaraAI === "function") {
+        window.bicaraAI(text);
+        return;
+      }
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(String(text || "").replace(/[*#_`]/g, "").slice(0, 600));
@@ -775,6 +783,9 @@
     }
 
     function stopAiSpeak() {
+      if (typeof window.stopSuaraAI === "function") {
+        window.stopSuaraAI();
+      }
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
@@ -865,6 +876,7 @@
     function syncAdminUI() {
       document.getElementById("adminBadge").classList.toggle("hidden", !isAdmin);
       document.getElementById("btnAddServis").classList.toggle("hidden", !isAdmin);
+      document.getElementById("adminTutorialLinkWrap")?.classList.toggle("hidden", !isAdmin);
       const b = document.getElementById("btnAdminToggle");
       b.innerText = isAdmin ? "🔓 Keluar" : "🔒 Admin";
       b.className = isAdmin
@@ -1091,8 +1103,8 @@
     function maskPhone(p) { const s = String(p || ""); return s.length <= 5 ? s : s.slice(0, 4) + "****" + s.slice(-3); }
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function escapeAttr(s) { return String(s ?? "").replace(/'/g, "\\'").replace(/"/g, "&quot;"); }
-  </script>  
- 
+  </script>
+
   <script src="ai-speech.js"></script>
 </body>
 </html>
