@@ -160,12 +160,12 @@
       const item = items.find((x) => String(x.id) === String(id));
       if (!item) return alert("Data tutorial tidak ditemukan di riwayat lokal.");
 
-      tutorialForm.edit_id.value = item.id;
+      
       tutorialForm.judul.value = item.judul || "";
       tutorialForm.kategori.value = item.kategori || "Troubleshooting";
       tutorialForm.icon.value = item.icon || "📘";
       tutorialForm.ringkasan.value = item.ringkasan || "";
-      tutorialForm.langkah.value = Array.isArray(item.steps) ? item.steps.join("\n") : (item.steps || "");
+      
 
       formHeading.textContent = "✏️ Edit Tutorial";
       btnSimpan.textContent = "Simpan Perubahan";
