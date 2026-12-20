@@ -2,7 +2,7 @@
   const DEFAULT_SCRIPT_URL =
     typeof SCRIPT_URL !== "undefined"
       ? SCRIPT_URL
-      : "https://script.google.com/macros/s/AKfycbzuZ4kIJZ6oKp4wCJUT_Mgs08MxdtlQAWhl8T6WNkI5Icsvv0ujmmLPqUjbWLa16g9V/exec";
+      : "https://script.google.com/macros/s/AKfycbzMnQYauR-HAtwyqnp8giRUYv-vN77LAIylg0poKYPMrUHrfM7vSiGfv0KJkFagJDiw/exec";
 
   const STORAGE_KEY = "trinur_tutorial_custom_v1";
   const DEFAULT_ADMIN_PIN = typeof ADMIN_PIN !== "undefined" ? String(ADMIN_PIN) : "445566";
