@@ -2,7 +2,7 @@
   const DEFAULT_SCRIPT_URL =
     typeof SCRIPT_URL !== "undefined"
       ? SCRIPT_URL
-      : "https://script.google.com/macros/s/AKfycbzf7ovcxHy3TOHfzQBxfEgcO_FhlOfwU4EP1gf-yT3uKaZQcuPkEgzXcexuwcK0V-4_/exec";
+      : "https://script.google.com/macros/s/AKfycbwq-dw0RC5LEtGvV3V7yLdOmLUHw-5XMLqmfbYioA6z932FnAZuBwtFVfThb_YpDPAY/exec";
 
   const STORAGE_KEY = "trinur_tutorial_custom_v1";
   const DEFAULT_ADMIN_PIN = typeof ADMIN_PIN !== "undefined" ? String(ADMIN_PIN) : "445566";
@@ -78,7 +78,7 @@
         return `
           <div class="glass-card p-5 rounded-2xl space-y-2 border border-white/10">
             <div class="flex items-center justify-between gap-2">
-              <div class="text-sky-300 font-bold text-base">${escapeHtml(item.icon \vert{}\vert{} "📘")} ${escapeHtml(item.judul)}</div>
+              <div class="text-sky-300 font-bold text-base">${escapeHtml(item.icon || "📘")} ${escapeHtml(item.judul)}</div>
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">${escapeHtml(item.kategori || "Umum")}</span>
             </div>
             ${item.ringkasan ? `<p class="text-xs text-slate-400">${escapeHtml(item.ringkasan)}</p>` : ""}
@@ -149,4 +149,97 @@
               </select>
               <input name="icon" value="📘" class="glass-input w-full rounded-xl px-3 py-2" />
             </div>
-            <input name="ring
+            <input name="ringkasan" placeholder="Ringkasan singkat (opsional)" class="glass-input w-full rounded-xl px-3 py-2" />
+            <textarea name="langkah" rows="4" required placeholder="1 baris = 1 langkah..." class="glass-input w-full rounded-xl px-3 py-2"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">
+              Simpan Tutorial
+            </button>
+            <p id="tutorialInputStatus" class="text-xs text-slate-400"></p>
+          </form>
+        </div>
+        <div id="tutorialCustomList" class="space-y-3"></div>
+      `;
+      section.appendChild(host);
+    }
+
+    const adminBox = document.getElementById("tutorialAdminBox");
+    const form = document.getElementById("tutorialInputForm");
+    const listEl = document.getElementById("tutorialCustomList");
+    const statusEl = document.getElementById("tutorialInputStatus");
+
+    const adminOk = isAdminActive();
+    if (forceRender || adminOk !== lastAdminState) {
+      lastAdminState = adminOk;
+      if (adminBox) adminBox.classList.toggle("hidden", !adminOk);
+    }
+
+    renderTutorialCards(listEl, loadLocalTutorials(), adminOk, (id) => {
+      const next = loadLocalTutorials().filter((x) => x.id !== id);
+      saveLocalTutorials(next);
+      lastListSignature = "";
+      mountAdminOnlyInIndex(true);
+    });
+
+    if (form && !form.dataset.bound) {
+      form.dataset.bound = "true";
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!isAdminActive()) return;
+
+        const judul = (form.querySelector('[name="judul"]')?.value || "").trim();
+        const kategori = (form.querySelector('[name="kategori"]')?.value || "Panduan").trim();
+        const icon = (form.querySelector('[name="icon"]')?.value || "📘").trim();
+        const ringkasan = (form.querySelector('[name="ringkasan"]')?.value || "").trim();
+        const steps = parseSteps(form.querySelector('[name="langkah"]')?.value || "");
+        if (!judul || !steps.length) return;
+
+        const entry = {
+          id: "TUT-" + Date.now(),
+          tanggal: new Date().toLocaleString("id-ID"),
+          judul,
+          kategori,
+          icon,
+          ringkasan,
+          steps
+        };
+
+        const current = loadLocalTutorials();
+        current.unshift(entry);
+        saveLocalTutorials(current);
+
+        const synced = await syncTutorialToCloud(entry);
+        form.reset();
+        if (statusEl) {
+          statusEl.textContent = synced
+            ? "Tersimpan ke browser & sheet Tutorial."
+            : "Tersimpan di browser (lokal).";
+        }
+        lastListSignature = "";
+        mountAdminOnlyInIndex(true);
+      });
+    }
+
+    if (!observer && document.body) {
+      observer = new MutationObserver(() => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          const nextAdmin = isAdminActive();
+          if (nextAdmin !== lastAdminState) {
+            mountAdminOnlyInIndex(true);
+          }
+        }, 250);
+      });
+      observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    mountAdminOnlyInIndex(true);
+  });
+
+  window.TrinurTutorialInput = {
+    refresh: () => mountAdminOnlyInIndex(true),
+    getAll: loadLocalTutorials,
+    pin: DEFAULT_ADMIN_PIN
+  };
+})();
