@@ -143,6 +143,14 @@
       color: #ffffff;
       box-shadow: 0 4px 18px rgba(56, 189, 248, 0.15);
     }
+    <button onclick="switchTab('ai')" id="tab-ai"
+  class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+  <span class="text-lg">🤖</span>
+  <div>
+    <div class="font-semibold leading-tight">AI Teknisi</div>
+    <div class="text-[10px] text-slate-400">Diagnosis teks &amp; suara</div>
+  </div>
+</button>
 
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
@@ -368,6 +376,46 @@
             <option value="Batal">Batal</option>
           </select>
         </div>
+        <section id="section-ai" class="hidden space-y-4">
+  <div class="glass-card iridescent-border p-4 sm:p-5 rounded-2xl space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div>
+        <h3 class="text-base font-bold text-white">Asisten AI Teknisi Trinur</h3>
+        <p class="text-xs text-slate-400">Penjelasan kerusakan + opsi suara bawaan browser (gratis).</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <label class="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-xl cursor-pointer">
+          <input type="checkbox" id="aiAutoSpeak" checked class="accent-sky-400" />
+          <span>Auto Suara</span>
+        </label>
+        <button type="button" onclick="stopAiSpeak()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 font-semibold">
+          ⏹ Stop Suara
+        </button>
+        <button type="button" onclick="resetAiChat()" class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-200 font-semibold">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-1.5 text-[11px]">
+      <button type="button" onclick="useAiPreset('Laptop nyala tapi layar hitam, kipas muter')" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200">Layar Hitam</button>
+      <button type="button" onclick="useAiPreset('Laptop lemot parah dan sering freeze')" class="px-2.5 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200">Sistem Lemot</button>
+      <button type="button" onclick="useAiPreset('Laptop mati total setelah kena cairan')" class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200">Kena Cairan</button>
+    </div>
+
+    <div id="aiChatBox" class="bg-slate-950/60 border border-white/10 rounded-xl p-4 h-80 overflow-y-auto space-y-3 text-sm"></div>
+
+    <form onsubmit="sendAiMessage(event)" class="flex flex-col sm:flex-row gap-2">
+      <input type="text" id="aiKodeRef" placeholder="Kode SRV (opsional)" class="glass-input rounded-xl px-3 py-2.5 text-sm sm:w-44" />
+      <input type="text" id="aiInput" required placeholder="Ketik merek, tipe, dan keluhan laptop..." class="glass-input flex-1 rounded-xl px-3.5 py-2.5 text-sm" />
+      <div class="flex gap-2">
+        <button type="button" id="btnAiMic" onclick="startAiMic()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold" title="Input Suara">🎤</button>
+        <button type="submit" id="btnAiSend" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 font-bold text-sm">Kirim</button>
+      </div>
+    </form>
+  </div>
+</section>
+
 
         <!-- TAMPILAN DESKTOP / TABLET (TABEL) -->
         <div class="hidden md:block glass-card rounded-2xl overflow-hidden">
@@ -1667,6 +1715,184 @@
     function escapeAttr(str) {
       return String(str ?? "").replace(/'/g, "\'").replace(/"/g, "&quot;");
     }
+    pageMeta.ai = {
+  title: "AI Teknisi Servis Laptop",
+  sub: "Konsultasi awal gejala kerusakan dengan jawaban teks dan suara."
+};
+
+const _origSwitchTab = switchTab;
+switchTab = function(tab) {
+  const aiSec = document.getElementById("section-ai");
+  const aiBtn = document.getElementById("tab-ai");
+  if (aiSec) aiSec.classList.toggle("hidden", tab !== "ai");
+  if (aiBtn) aiBtn.classList.toggle("active", tab === "ai");
+  if (tab === "ai") {
+    document.getElementById("pageHeading").innerText = pageMeta.ai.title;
+    document.getElementById("pageSubheading").innerText = pageMeta.ai.sub;
+    ["servis", "teknisi", "pesan", "testimoni", "tutorial"].forEach(n => {
+      document.getElementById("section-" + n).classList.add("hidden");
+      const b = document.getElementById("tab-" + n);
+      if (b) b.classList.remove("active");
+    });
+    const sb = document.getElementById("leftSidebar");
+    if (!sb.classList.contains("-translate-x-full") && window.innerWidth < 1024) toggleMobileSidebar();
+    if (!aiHistory.length) initAiWelcome();
+    return;
+  }
+  _origSwitchTab(tab);
+};
+
+let aiHistory = [];
+let lastAiReply = "";
+
+function initAiWelcome() {
+  aiHistory = [];
+  const box = document.getElementById("aiChatBox");
+  box.innerHTML = "";
+  appendAiBubble("model", "Halo! Sebutkan merek/tipe laptop dan keluhannya. Saya akan bantu jelaskan kemungkinan kerusakan, cek aman, dan batas risikonya.");
+}
+
+function useAiPreset(text) {
+  document.getElementById("aiInput").value = text;
+  document.getElementById("aiInput").focus();
+}
+
+function resetAiChat() {
+  stopAiSpeak();
+  initAiWelcome();
+}
+
+function appendAiBubble(role, text) {
+  const box = document.getElementById("aiChatBox");
+  const wrap = document.createElement("div");
+  wrap.className = role === "user"
+    ? "ml-auto max-w-[85%] bg-sky-500/20 border border-sky-400/30 text-sky-100 rounded-xl px-3.5 py-2.5 whitespace-pre-line"
+    : "mr-auto max-w-[90%] bg-white/10 border border-white/10 text-slate-100 rounded-xl px-3.5 py-2.5 whitespace-pre-line";
+  wrap.textContent = text;
+
+  if (role === "model") {
+    const actions = document.createElement("div");
+    actions.className = "mt-2 flex flex-wrap gap-2 text-[11px]";
+    const btnSpeak = document.createElement("button");
+    btnSpeak.type = "button";
+    btnSpeak.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200";
+    btnSpeak.textContent = "🔊 Bacakan";
+    btnSpeak.onclick = () => speakAiText(text);
+
+    const btnWa = document.createElement("button");
+    btnWa.type = "button";
+    btnWa.className = "px-2 py-0.5 rounded bg-sky-500/20 text-sky-200";
+    btnWa.textContent = "📲 Kirim WA";
+    btnWa.onclick = () => {
+      const msg = `Konsultasi AI *${NAMA_TOKO}*:\n${text}`;
+      window.open(`https://wa.me/${WA_TEKNISI}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    actions.append(btnSpeak, btnWa);
+    if (isAdmin) {
+      const btnFill = document.createElement("button");
+      btnFill.type = "button";
+      btnFill.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-200";
+      btnFill.textContent = "+ Isi Form Servis";
+      btnFill.onclick = () => {
+        openServisModal();
+        document.getElementById("s_keluhan").value = (aiHistory.slice().reverse().find(h => h.role === "user")?.text || "");
+        document.getElementById("s_tindakan").value = text.slice(0, 300);
+      };
+      actions.appendChild(btnFill);
+    }
+    wrap.appendChild(actions);
+  }
+
+  box.appendChild(wrap);
+  box.scrollTop = box.scrollHeight;
+}
+
+function speakAiText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const clean = String(text || "").replace(/[*#_`]/g, "").slice(0, 600);
+  const utter = new SpeechSynthesisUtterance(clean);
+  utter.lang = "id-ID";
+  utter.rate = 1.0;
+  window.speechSynthesis.speak(utter);
+}
+
+function stopAiSpeak() {
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function startAiMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return alert("Browser ini belum mendukung input suara mikrofon.");
+  const rec = new SR();
+  rec.lang = "id-ID";
+  rec.interimResults = false;
+  const btn = document.getElementById("btnAiMic");
+  btn.textContent = "⏺";
+  rec.onresult = (ev) => {
+    const spoken = ev.results?.[0]?.[0]?.transcript || "";
+    if (spoken) document.getElementById("aiInput").value = spoken;
+  };
+  rec.onend = () => { btn.textContent = "🎤"; };
+  rec.onerror = () => { btn.textContent = "🎤"; };
+  rec.start();
+}
+
+async function sendAiMessage(e) {
+  e.preventDefault();
+  const input = document.getElementById("aiInput");
+  const kodeRef = document.getElementById("aiKodeRef").value.trim();
+  const btn = document.getElementById("btnAiSend");
+  const pesan = input.value.trim();
+  if (!pesan) return;
+
+  input.value = "";
+  btn.disabled = true;
+  appendAiBubble("user", kodeRef ? `[${kodeRef}] ${pesan}` : pesan);
+  aiHistory.push({ role: "user", text: pesan });
+
+  const box = document.getElementById("aiChatBox");
+  const loading = document.createElement("div");
+  loading.className = "mr-auto text-xs text-slate-400 italic";
+  loading.textContent = "AI Teknisi sedang menganalisis...";
+  box.appendChild(loading);
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "aiChat",
+        kode_servis: kodeRef,
+        pesan,
+        riwayat: aiHistory.slice(-6)
+      })
+    });
+    const json = await res.json();
+    loading.remove();
+
+    if (json.status !== "success") {
+      appendAiBubble("model", "Error: " + (json.message || "Gagal memproses AI."));
+      return;
+    }
+
+    lastAiReply = json.balasan || "";
+    aiHistory.push({ role: "model", text: lastAiReply });
+    appendAiBubble("model", lastAiReply);
+
+    if (document.getElementById("aiAutoSpeak")?.checked) {
+      speakAiText(lastAiReply);
+    }
+  } catch (err) {
+    loading.remove();
+    appendAiBubble("model", "Gagal terhubung ke server Apps Script. Periksa deployment terbaru.");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
   </script>
 </body>
 </html>
