@@ -148,17 +148,15 @@
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
 
     @media print {
-      body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      body * { visibility: hidden; }
-      #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: fixed;
-        inset: 0;
-        background: #fff;
-        color: #000;
-        padding: 12px;
-        z-index: 9999;
-      }
+  #notaPreviewBox, #notaPreviewBox * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .cap-nota-transparan {
+    opacity: 0.36 !important;
+    mix-blend-mode: multiply !important;
+  }
+}
       .no-print, #cosmicCanvas, .angelic-mist-container { display: none !important; }
     }
   </style>
