@@ -1,22 +1,33 @@
 let trinurSpeechQueue = [];
 let trinurActiveUtterance = null;
-let trinurKeepAliveTimer = null;
+let trinurSessionId = 0;
+let trinurVoicesCache = [];
+
+if ("speechSynthesis" in window) {
+  const syncVoices = () => {
+    trinurVoicesCache = window.speechSynthesis.getVoices() || [];
+  };
+  syncVoices();
+  window.speechSynthesis.onvoiceschanged = syncVoices;
+}
 
 function bersihkanTeksUntukSuara(teks) {
   return String(teks || "")
     .replace(/```[\s\S]*?```/g, " ")
-    .replace(/[*#_`~>-]+/g, " ")
+    .replace(/`+/g, " ")
+    .replace(/[*#_~>]+/g, " ")
     .replace(/https?:\/\/\S+/g, "tautan")
-    .replace(/[\u{1F300}-\u{1FAFF}]/gu, " ")
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+    .replace(/\s*[-•–—]{2,}\s*/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function pecahKalimatSuara(teks, maxLen = 180) {
+function pecahKalimatSuara(teks, maxLen = 220) {
   const bersih = bersihkanTeksUntukSuara(teks);
   if (!bersih) return [];
 
-  const parts = bersih.match(/[^.!?]+[.!?]?/g) || [bersih];
+  const parts = bersih.match(/[^.!?;\n]+[.!?;\n]?/g) || [bersih];
   const chunks = [];
 
   for (const part of parts) {
@@ -28,11 +39,12 @@ function pecahKalimatSuara(teks, maxLen = 180) {
       const words = p.split(" ");
       let cur = "";
       for (const w of words) {
-        if ((cur + " " + w).trim().length > maxLen) {
+        const nextStr = cur ? cur + " " + w : w;
+        if (nextStr.length > maxLen) {
           if (cur) chunks.push(cur.trim());
           cur = w;
         } else {
-          cur += " " + w;
+          cur = nextStr;
         }
       }
       if (cur.trim()) chunks.push(cur.trim());
@@ -42,27 +54,38 @@ function pecahKalimatSuara(teks, maxLen = 180) {
 }
 
 function stopSuaraAI() {
+  trinurSessionId++;
   trinurSpeechQueue = [];
   trinurActiveUtterance = null;
-  clearInterval(trinurKeepAliveTimer);
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
+}
+
+function pilihSuaraIndonesia() {
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (voices.length) trinurVoicesCache = voices;
+  const pool = trinurVoicesCache;
+  return (
+    pool.find(v => /^id[-_]?ID$/i.test(v.lang) && /google|natural|online|microsoft/i.test(v.name)) ||
+    pool.find(v => /id[-_]?ID/i.test(v.lang)) ||
+    null
+  );
 }
 
 function bicaraAI(teks) {
   if (!("speechSynthesis" in window)) return;
   stopSuaraAI();
 
+  const session = trinurSessionId;
   trinurSpeechQueue = pecahKalimatSuara(teks);
   if (!trinurSpeechQueue.length) return;
 
-  const voices = window.speechSynthesis.getVoices();
-  const idVoice = voices.find(v => /id[-_]?ID/i.test(v.lang)) || null;
+  const idVoice = pilihSuaraIndonesia();
 
   const playNext = () => {
+    if (session !== trinurSessionId) return;
     if (!trinurSpeechQueue.length) {
-      clearInterval(trinurKeepAliveTimer);
       trinurActiveUtterance = null;
       return;
     }
@@ -72,21 +95,30 @@ function bicaraAI(teks) {
     if (idVoice) utter.voice = idVoice;
     utter.lang = "id-ID";
     utter.rate = 1.0;
+    utter.pitch = 1.0;
 
-    utter.onend = () => playNext();
-    utter.onerror = () => playNext();
+    let finished = false;
+    const advance = () => {
+      if (finished || session !== trinurSessionId) return;
+      finished = true;
+      setTimeout(playNext, 60);
+    };
+
+    utter.onend = advance;
+    utter.onerror = (ev) => {
+      if (ev && ev.error === "interrupted") return;
+      advance();
+    };
 
     trinurActiveUtterance = utter;
     window.speechSynthesis.speak(utter);
   };
 
-  // Menjaga sesi TTS tetap aktif di browser desktop
-  trinurKeepAliveTimer = setInterval(() => {
-    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-      window.speechSynthesis.pause();
-      window.speechSynthesis.resume();
-    }
-  }, 12000);
-
-  playNext();
+  // Jeda singkat setelah cancel() agar chunk pertama tidak terpotong di Chromium
+  setTimeout(() => {
+    if (session === trinurSessionId) playNext();
+  }, 120);
 }
+
+window.bicaraAI = bicaraAI;
+window.stopSuaraAI = stopSuaraAI;
