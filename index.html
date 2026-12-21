@@ -1128,7 +1128,7 @@ function openNotaModal(item) {
   const biayaTampil = formatRupiah(item.biaya_final || item.estimasi_biaya);
 
   document.getElementById("notaPreviewBox").innerHTML = `
-    <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:12.5px;color:#0f172a;position:relative;padding:6px 4px 2px;">
+    <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:12.5px;color:#0f172a;background:#ffffff;position:relative;padding:6px 4px 2px;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #1d4ed8;padding-bottom:8px;margin-bottom:10px;">
         <div>
           <div style="font-weight:800;font-size:17px;letter-spacing:0.2px;color:#1d4ed8;line-height:1.2;">${escapeHtml(NAMA_TOKO)}</div>
@@ -1167,7 +1167,7 @@ function openNotaModal(item) {
       </div>
 
       <div style="margin-top:22px;display:grid;grid-template-columns:1fr 112px 1fr;align-items:end;column-gap:4px;font-size:12px;line-height:1.4;color:#0f172a;position:relative;">
-        <div style="text-align:center;">
+        <div style="text-align:center;position:relative;z-index:2;">
           <div style="font-weight:600;color:#334155;">Pelanggan</div>
           <div style="height:68px;"></div>
           <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:700;color:#0f172a;">
@@ -1175,16 +1175,17 @@ function openNotaModal(item) {
           </div>
         </div>
 
-        <div style="position:relative;height:108px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;">
+        <div style="position:relative;height:108px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;">
           <img
             src="${escapeAttr(LOGO_CAP_FILE)}"
             alt="Cap Servis Laptop Trinur"
-            style="position:absolute;right:-36px;top:6px;width:152px;max-width:none;height:auto;opacity:0.9;mix-blend-mode:multiply;transform:rotate(-8deg);"
+            class="cap-nota-transparan"
+            style="position:absolute;right:-36px;top:6px;width:152px;max-width:none;height:auto;opacity:0.42;mix-blend-mode:multiply;filter:contrast(1.15);"
             onerror="this.style.display='none';"
           />
         </div>
 
-        <div style="text-align:center;position:relative;z-index:1;">
+        <div style="text-align:center;position:relative;z-index:2;">
           <div style="font-weight:600;color:#334155;">Hormat kami</div>
           <div style="height:68px;"></div>
           <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:700;color:#0f172a;">
