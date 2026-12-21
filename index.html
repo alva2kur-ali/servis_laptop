@@ -1120,51 +1120,88 @@
       }).join("");
     }
 
-  function openNotaModal(item) {
+function openNotaModal(item) {
   if (!item) return;
   activeNotaItem = item;
 
   const namaPelanggan = String(item.nama_pelanggan || "Pelanggan").trim() || "Pelanggan";
+  const biayaTampil = formatRupiah(item.biaya_final || item.estimasi_biaya);
 
   document.getElementById("notaPreviewBox").innerHTML = `
-    <div style="font-family:Arial,sans-serif;font-size:13px;color:#0f172a;position:relative;">
-      <div style="font-weight:800;font-size:16px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</div>
-      <div style="font-size:11px;color:#475569;margin-bottom:10px;">${escapeHtml(ALAMAT_TOKO)}</div>
-      <div><b>Kode:</b> ${escapeHtml(item.kode_servis)} | <b>Status:</b> ${escapeHtml(item.status)}</div>
-      <div><b>Pelanggan:</b> ${escapeHtml(namaPelanggan)} | <b>Unit:</b> ${escapeHtml(item.tipe_laptop)}</div>
-      <div><b>Keluhan:</b> ${escapeHtml(item.keluhan)}</div>
-      <div><b>Tindakan:</b> ${escapeHtml(item.tindakan)}</div>
-      <div style="margin-top:8px;font-weight:800;color:#1d4ed8;">Total: ${formatRupiah(item.biaya_final || item.estimasi_biaya)}</div>
+    <div style="font-family:'Segoe UI',Arial,sans-serif;font-size:12.5px;color:#0f172a;position:relative;padding:6px 4px 2px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #1d4ed8;padding-bottom:8px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:800;font-size:17px;letter-spacing:0.2px;color:#1d4ed8;line-height:1.2;">${escapeHtml(NAMA_TOKO)}</div>
+          <div style="font-size:11px;color:#475569;margin-top:2px;">${escapeHtml(ALAMAT_TOKO)}</div>
+        </div>
+        <div style="text-align:right;white-space:nowrap;">
+          <div style="font-size:10px;text-transform:uppercase;letter-spacing:0.8px;color:#64748b;font-weight:700;">Nota Servis</div>
+          <div style="font-size:12px;font-weight:800;color:#0f172a;">${escapeHtml(item.kode_servis)}</div>
+        </div>
+      </div>
 
-      <div style="margin-top:20px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;column-gap:8px;font-size:12px;line-height:1.5;color:#1e293b;">
-        <div style="text-align:left;align-self:start;">
-          <div>Pelanggan,</div>
-          <div style="margin-top:34px;font-weight:700;color:#0f172a;border-top:1px solid #cbd5e1;display:inline-block;padding-top:2px;min-width:110px;">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.55;">
+        <tr>
+          <td style="padding:2px 6px 2px 0;color:#475569;width:110px;">Pelanggan</td>
+          <td style="padding:2px 0;font-weight:700;color:#0f172a;">: ${escapeHtml(namaPelanggan)}</td>
+          <td style="padding:2px 6px 2px 12px;color:#475569;width:72px;">Status</td>
+          <td style="padding:2px 0;font-weight:700;color:#1d4ed8;">: ${escapeHtml(item.status)}</td>
+        </tr>
+        <tr>
+          <td style="padding:2px 6px 2px 0;color:#475569;">Unit Laptop</td>
+          <td style="padding:2px 0;font-weight:600;color:#0f172a;" colspan="3">: ${escapeHtml(item.tipe_laptop)}</td>
+        </tr>
+        <tr>
+          <td style="padding:2px 6px 2px 0;color:#475569;vertical-align:top;">Keluhan</td>
+          <td style="padding:2px 0;color:#0f172a;" colspan="3">: ${escapeHtml(item.keluhan)}</td>
+        </tr>
+        <tr>
+          <td style="padding:2px 6px 2px 0;color:#475569;vertical-align:top;">Tindakan</td>
+          <td style="padding:2px 0;color:#0f172a;" colspan="3">: ${escapeHtml(item.tindakan)}</td>
+        </tr>
+      </table>
+
+      <div style="margin-top:10px;padding:8px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:700;color:#1e3a8a;">Total Biaya</span>
+        <span style="font-size:15px;font-weight:800;color:#1d4ed8;">${escapeHtml(biayaTampil)}</span>
+      </div>
+
+      <div style="margin-top:22px;display:grid;grid-template-columns:1fr 112px 1fr;align-items:end;column-gap:4px;font-size:12px;line-height:1.4;color:#0f172a;position:relative;">
+        <div style="text-align:center;">
+          <div style="font-weight:600;color:#334155;">Pelanggan</div>
+          <div style="height:68px;"></div>
+          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:700;color:#0f172a;">
             ${escapeHtml(namaPelanggan)}
           </div>
         </div>
 
-        <div style="display:flex;justify-content:center;align-items:center;margin-right:-16px;z-index:1;">
+        <div style="position:relative;height:108px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;">
           <img
             src="${escapeAttr(LOGO_CAP_FILE)}"
             alt="Cap Servis Laptop Trinur"
-            style="width:118px;height:auto;opacity:0.9;transform:rotate(-8deg);pointer-events:none;"
+            style="position:absolute;right:-36px;top:6px;width:152px;max-width:none;height:auto;opacity:0.9;mix-blend-mode:multiply;transform:rotate(-8deg);"
             onerror="this.style.display='none';"
           />
         </div>
 
-        <div style="text-align:right;align-self:start;padding-left:6px;">
-          <div>Hormat kami,<br>Teknisi Trinur</div>
-          <div style="margin-top:34px;font-weight:700;color:#0f172a;border-top:1px solid #cbd5e1;display:inline-block;padding-top:2px;min-width:110px;">
-            Servis Laptop Trinur
+        <div style="text-align:center;position:relative;z-index:1;">
+          <div style="font-weight:600;color:#334155;">Hormat kami</div>
+          <div style="height:68px;"></div>
+          <div style="border-top:1.5px solid #334155;padding-top:4px;font-weight:700;color:#0f172a;">
+            Teknisi Trinur
           </div>
         </div>
+      </div>
+
+      <div style="margin-top:12px;font-size:10.5px;color:#64748b;text-align:center;">
+        Terima kasih telah mempercayakan perbaikan laptop Anda di ${escapeHtml(NAMA_TOKO)}.
       </div>
     </div>`;
 
   document.getElementById("notaModal").classList.remove("hidden");
   document.getElementById("notaModal").classList.add("flex");
 }
+
 
     function closeNotaModal() { document.getElementById("notaModal").classList.add("hidden"); document.getElementById("notaModal").classList.remove("flex"); }
     function triggerPrint() {
