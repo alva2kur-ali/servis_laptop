@@ -1120,22 +1120,31 @@
       }).join("");
     }
 
-    function openNotaModal(item) {
-      if (!item) return;
-      activeNotaItem = item;
-      document.getElementById("notaPreviewBox").innerHTML = `
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#0f172a;">
-          <div style="font-weight:800;font-size:16px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</div>
-          <div style="font-size:11px;color:#475569;margin-bottom:10px;">${escapeHtml(ALAMAT_TOKO)}</div>
-          <div><b>Kode:</b> ${escapeHtml(item.kode_servis)} | <b>Status:</b> ${escapeHtml(item.status)}</div>
-          <div><b>Pelanggan:</b> ${escapeHtml(item.nama_pelanggan)} | <b>Unit:</b> ${escapeHtml(item.tipe_laptop)}</div>
-          <div><b>Keluhan:</b> ${escapeHtml(item.keluhan)}</div>
-          <div><b>Tindakan:</b> ${escapeHtml(item.tindakan)}</div>
-          <div style="margin-top:8px;font-weight:800;color:#1d4ed8;">Total: ${formatRupiah(item.biaya_final || item.estimasi_biaya)}</div>
-        </div>`;
-      document.getElementById("notaModal").classList.remove("hidden");
-      document.getElementById("notaModal").classList.add("flex");
-    }
+  function openNotaModal(item) {
+  if (!item) return;
+  activeNotaItem = item;
+  document.getElementById("notaPreviewBox").innerHTML = `
+    <div style="font-family:Arial,sans-serif;font-size:13px;color:#0f172a;position:relative;">
+      <div style="font-weight:800;font-size:16px;color:#1d4ed8;">${escapeHtml(NAMA_TOKO)}</div>
+      <div style="font-size:11px;color:#475569;margin-bottom:10px;">${escapeHtml(ALAMAT_TOKO)}</div>
+      <div><b>Kode:</b> ${escapeHtml(item.kode_servis)} | <b>Status:</b> ${escapeHtml(item.status)}</div>
+      <div><b>Pelanggan:</b> ${escapeHtml(item.nama_pelanggan)} | <b>Unit:</b> ${escapeHtml(item.tipe_laptop)}</div>
+      <div><b>Keluhan:</b> ${escapeHtml(item.keluhan)}</div>
+      <div><b>Tindakan:</b> ${escapeHtml(item.tindakan)}</div>
+      <div style="margin-top:8px;font-weight:800;color:#1d4ed8;">Total: ${formatRupiah(item.biaya_final || item.estimasi_biaya)}</div>
+
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;align-items:center;">
+        <img
+          src="${escapeAttr(LOGO_CAP_FILE)}"
+          alt="Cap Servis Laptop Trinur"
+          style="width:130px;height:auto;opacity:0.88;transform:rotate(-8deg);pointer-events:none;"
+          onerror="this.style.display='none';"
+        />
+      </div>
+    </div>`;
+  document.getElementById("notaModal").classList.remove("hidden");
+  document.getElementById("notaModal").classList.add("flex");
+}
     function closeNotaModal() { document.getElementById("notaModal").classList.add("hidden"); document.getElementById("notaModal").classList.remove("flex"); }
     function triggerPrint() {
       const pa = document.getElementById("printArea");
